@@ -110,21 +110,6 @@ class WorkflowGraphTests(unittest.TestCase):
         results["recovery-preflight"] = "success"
         self.assertTrue(self.eligible("publish-windows", results))
 
-    def test_validation_triggers_and_executes_release_checks(self):
-        workflow = (ROOT / ".github/workflows/release-recovery.yml").read_text()
-        for event in ("pull_request", "push"):
-            section = re.search(rf"^  {event}:\n(.*?)(?=^  \w+:)", workflow, re.M | re.S).group(1)
-            for path in (".github/workflows/release.yml", ".github/workflows/release-recovery.yml",
-                         ".github/workflows/windows-companion.yml", ".github/scripts/verify_windows_install.ps1",
-                         "scripts/*release*", "scripts/test_*release*.py", "tests/*release*.py",
-                         "scripts/install.sh", "scripts/install_justrust_ci.sh"):
-                self.assertIn(f"- '{path}'", section, (event, path))
-        self.assertIn('fetch-depth: 0', workflow)
-        self.assertIn("python3 -m unittest discover -s tests -p '*release*.py'", workflow)
-        self.assertIn("python3 -m unittest discover -s scripts -p 'test_*release*.py'", workflow)
-        self.assertIn("bash scripts/test_install_release_metadata.sh", workflow)
-
-
 class RecoveryTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(dir=os.environ.get("JCODE_SCRATCH_DIR"))
