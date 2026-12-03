@@ -159,6 +159,16 @@ mod tests {
             }
         }
         let _restore = Restore(std::env::var_os("JCODE_HOME"));
+        struct RestoreBase(Option<std::ffi::OsString>);
+        impl Drop for RestoreBase {
+            fn drop(&mut self) {
+                match self.0.take() {
+                    Some(value) => jcode_base::env::set_var("ANTHROPIC_BASE_URL", value),
+                    None => jcode_base::env::remove_var("ANTHROPIC_BASE_URL"),
+                }
+            }
+        }
+        let _restore_base = RestoreBase(std::env::var_os("ANTHROPIC_BASE_URL"));
         jcode_base::env::set_var("JCODE_HOME", home.path());
         let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_all()
@@ -172,6 +182,10 @@ mod tests {
         ] {
             let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
             let endpoint = format!("http://{}/messages", listener.local_addr().unwrap());
+            jcode_base::env::set_var(
+                "ANTHROPIC_BASE_URL",
+                format!("http://{}", listener.local_addr().unwrap()),
+            );
             let server = std::thread::spawn(move || {
                 let (mut socket, _) = listener.accept().unwrap();
                 socket
@@ -229,7 +243,6 @@ mod tests {
                 let mut transport = DirectTransportConfig::from_env();
                 transport.api_url = endpoint.clone();
                 transport.auth_mode = "none".into();
-                transport.oauth_api_url = Some(endpoint);
                 let request = ApiRequest {
                     model: "unpriced-requested-alias".into(),
                     max_tokens: 1024,

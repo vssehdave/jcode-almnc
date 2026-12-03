@@ -135,6 +135,7 @@ fn http_retry_decision_with_policy(
         "OPENAI_API_KEY",
         "OPENROUTER_API_KEY",
         "JCODE_ANTHROPIC_API_BASE",
+        "ANTHROPIC_BASE_URL",
     ];
     let _environment = RestoreEnvironment(
         keys.into_iter()
@@ -249,9 +250,9 @@ fn http_retry_decision_with_policy(
     }
 
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-    let endpoint = format!(
-        "http://{}/v1/messages?beta=true",
-        listener.local_addr().unwrap()
+    jcode_base::env::set_var(
+        "ANTHROPIC_BASE_URL",
+        format!("http://{}", listener.local_addr().unwrap()),
     );
     let requests = Arc::new(AtomicUsize::new(0));
     let server_requests = requests.clone();
@@ -276,6 +277,7 @@ fn http_retry_decision_with_policy(
                     Err(error) => panic!("local HTTP accept failed: {error}"),
                 }
             };
+            socket.set_nonblocking(false).unwrap();
             socket
                 .set_read_timeout(Some(std::time::Duration::from_secs(3)))
                 .unwrap();
@@ -331,11 +333,9 @@ fn http_retry_decision_with_policy(
     // Construct outside the runtime, avoiding unrelated background usage HTTP.
     let mut provider = AnthropicProvider::new();
     provider.client = Client::builder().no_proxy().build().unwrap();
-    provider.direct_transport.oauth_api_url = Some(endpoint.clone());
     provider.oauth_preflight_done.store(true, Ordering::Relaxed);
     let retry_settings = reasoning_request::RetrySettings::from_provider(&provider);
-    let mut transport = DirectTransportConfig::from_env();
-    transport.oauth_api_url = Some(endpoint);
+    let transport = DirectTransportConfig::from_env();
     struct RestoreRouterEnv(Option<std::ffi::OsString>, Option<std::ffi::OsString>);
     impl Drop for RestoreRouterEnv {
         fn drop(&mut self) {

@@ -3,7 +3,7 @@ use super::*;
 #[test]
 fn direct_api_url_supports_standard_and_profile_overrides() {
     let _lock = jcode_base::storage::lock_test_env();
-    let _standard = EnvVarGuard::set("ANTHROPIC_BASE_URL", "https://proxy.example/v1/");
+    let _standard = EnvVarGuard::set("ANTHROPIC_BASE_URL", "https://proxy.example/");
     assert_eq!(direct_api_url(), "https://proxy.example/v1/messages");
 
     let _profile = EnvVarGuard::set(
@@ -86,4 +86,144 @@ fn named_anthropic_profile_accepts_its_configured_custom_model() {
     drop(_profile);
     drop(_home_guard);
     jcode_base::config::Config::invalidate_cache();
+}
+
+#[test]
+fn oauth_url_default() {
+    let _lock = jcode_base::storage::lock_test_env();
+    let _unset = EnvVarGuard::set("ANTHROPIC_BASE_URL", "");
+    assert_eq!(
+        oauth_api_url().unwrap(),
+        "https://api.anthropic.com/v1/messages?beta=true"
+    );
+}
+
+#[test]
+fn oauth_url_custom_loopback() {
+    let _lock = jcode_base::storage::lock_test_env();
+    let _base = EnvVarGuard::set("ANTHROPIC_BASE_URL", "http://127.0.0.1:8787/tok/");
+    assert_eq!(
+        oauth_api_url().unwrap(),
+        "http://127.0.0.1:8787/tok/v1/messages?beta=true"
+    );
+}
+
+#[test]
+fn oauth_url_rejects_remote_http() {
+    let _lock = jcode_base::storage::lock_test_env();
+    let _base = EnvVarGuard::set("ANTHROPIC_BASE_URL", "http://example.com");
+    assert!(oauth_api_url().is_err());
+    let _https = EnvVarGuard::set("ANTHROPIC_BASE_URL", "https://example.com");
+    assert_eq!(
+        oauth_api_url().unwrap(),
+        "https://example.com/v1/messages?beta=true"
+    );
+    let _localhost = EnvVarGuard::set("ANTHROPIC_BASE_URL", "http://localhost:9/x");
+    assert!(oauth_api_url().is_ok());
+    let _v6 = EnvVarGuard::set("ANTHROPIC_BASE_URL", "http://[::1]:9/x");
+    assert!(oauth_api_url().is_ok());
+}
+
+#[test]
+fn oauth_custom_base_disables_first_party_server_tools() {
+    let _lock = jcode_base::storage::lock_test_env();
+    let provider = AnthropicProvider::new();
+    let _unset = EnvVarGuard::set("ANTHROPIC_BASE_URL", "");
+    assert!(provider.server_tools_supported(true));
+    let _base = EnvVarGuard::set("ANTHROPIC_BASE_URL", "http://127.0.0.1:8787/tok");
+    assert!(!provider.server_tools_supported(true));
+}
+
+fn capture_oauth_request_head() -> String {
+    use std::io::{Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let _base = EnvVarGuard::set(
+        "ANTHROPIC_BASE_URL",
+        format!("http://{}/tok", listener.local_addr().unwrap()),
+    );
+    let home = tempfile::tempdir().unwrap();
+    let _home = EnvVarGuard::set("JCODE_HOME", home.path());
+    let server = std::thread::spawn(move || {
+        let (mut socket, _) = listener.accept().unwrap();
+        socket
+            .set_read_timeout(Some(std::time::Duration::from_secs(5)))
+            .unwrap();
+        let mut request = Vec::new();
+        let mut head = String::new();
+        loop {
+            let mut chunk = [0; 4096];
+            let read = socket.read(&mut chunk).unwrap();
+            assert!(read > 0);
+            request.extend_from_slice(&chunk[..read]);
+            if let Some(end) = request.windows(4).position(|w| w == b"\r\n\r\n") {
+                head = String::from_utf8_lossy(&request[..end]).to_string();
+                let length: usize = head
+                    .lines()
+                    .find_map(|line| {
+                        let (key, value) = line.split_once(':')?;
+                        key.eq_ignore_ascii_case("content-length")
+                            .then(|| value.trim().parse().unwrap())
+                    })
+                    .unwrap();
+                if request.len() >= end + 4 + length {
+                    break;
+                }
+            }
+        }
+        let body = "event: message_stop\ndata: {}\n\n";
+        write!(socket, "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
+        head
+    });
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+    runtime.block_on(async {
+        let (tx, _rx) = mpsc::channel(100);
+        let mut transport = DirectTransportConfig::from_env();
+        transport.auth_mode = "none".into();
+        let request = ApiRequest {
+            model: "claude-sonnet-4-6".into(),
+            max_tokens: 16,
+            system: None,
+            messages: vec![],
+            tools: None,
+            metadata: None,
+            thinking: None,
+            output_config: None,
+            temperature: None,
+            service_tier: None,
+            stream: true,
+        };
+        let _ = stream_response(
+            Client::builder().no_proxy().build().unwrap(),
+            "oauth-token".into(),
+            true,
+            &request,
+            tx,
+            "claude-sonnet-4-6",
+            "session-abc",
+            &transport,
+            jcode_provider_core::request_compression::CompressionMode::Off,
+            &mut false,
+            None,
+        )
+        .await;
+    });
+    server.join().unwrap()
+}
+
+#[test]
+fn oauth_request_reaches_custom_base_url() {
+    let _lock = jcode_base::storage::lock_test_env();
+    let head = capture_oauth_request_head();
+    assert!(
+        head.starts_with("POST /tok/v1/messages?beta=true "),
+        "{head}"
+    );
+    assert!(
+        head.to_ascii_lowercase()
+            .contains("authorization: bearer oauth-token"),
+        "{head}"
+    );
 }
