@@ -74,10 +74,14 @@ fn trimmed_base_env(name: &str) -> Option<String> {
 
 fn messages_url(base: String, suffix: &str) -> String {
     if base.ends_with("/messages") {
-        base
-    } else {
-        format!("{base}{suffix}")
+        return base;
     }
+    let suffix = if base.ends_with("/v1") {
+        suffix.trim_start_matches("/v1")
+    } else {
+        suffix
+    };
+    format!("{base}{suffix}")
 }
 
 fn direct_api_url() -> String {
@@ -109,7 +113,7 @@ fn oauth_api_url() -> Result<String> {
             );
         }
     }
-    Ok(format!("{base}/v1/messages?beta=true"))
+    Ok(format!("{}?beta=true", messages_url(base, "/v1/messages")))
 }
 
 fn configured_direct_headers() -> Result<HeaderMap> {

@@ -238,3 +238,29 @@ fn oauth_request_carries_claude_code_session_id_header() {
         "{head}"
     );
 }
+
+#[test]
+fn direct_api_url_accepts_base_with_or_without_v1() {
+    let _lock = jcode_base::storage::lock_test_env();
+    for base in ["https://gw/v1", "https://gw/v1/"] {
+        let _base = EnvVarGuard::set("ANTHROPIC_BASE_URL", base);
+        assert_eq!(direct_api_url(), "https://gw/v1/messages", "{base}");
+    }
+    let _base = EnvVarGuard::set("ANTHROPIC_BASE_URL", "https://gw");
+    assert_eq!(direct_api_url(), "https://gw/v1/messages");
+}
+
+#[test]
+fn oauth_api_url_accepts_base_with_or_without_v1() {
+    let _lock = jcode_base::storage::lock_test_env();
+    for base in ["https://gw/v1", "https://gw/v1/"] {
+        let _base = EnvVarGuard::set("ANTHROPIC_BASE_URL", base);
+        assert_eq!(
+            oauth_api_url().unwrap(),
+            "https://gw/v1/messages?beta=true",
+            "{base}"
+        );
+    }
+    let _base = EnvVarGuard::set("ANTHROPIC_BASE_URL", "https://gw");
+    assert_eq!(oauth_api_url().unwrap(), "https://gw/v1/messages?beta=true");
+}
