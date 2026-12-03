@@ -225,7 +225,7 @@ tempfile = "3"
 [features]
 # Memory recall uses Jev Decisions and needs no local inference stack.
 # Keep embeddings opt-in for historical benchmarks/debugging only.
-default = ["pdf", "bedrock"]
+default = ["pdf"]
 dev-bins = ["jcode-tui/dev-bins"]
 jemalloc = [
     "dep:tikv-jemallocator",
@@ -243,6 +243,24 @@ embeddings = ["jcode-tui/embeddings"]
 # Live AWS Bedrock support (the AWS SDK stack) lives in jcode-provider-bedrock;
 # forwards down through jcode-tui -> jcode-app-core -> jcode-base.
 bedrock = ["jcode-tui/bedrock"]
+provider-openai = ["jcode-tui/provider-openai"]
+provider-copilot = ["provider-openai", "jcode-tui/provider-copilot"]
+provider-antigravity = ["jcode-tui/provider-antigravity"]
+provider-gemini = ["provider-openai", "provider-antigravity", "provider-openrouter", "jcode-tui/provider-gemini"]
+provider-cursor = ["jcode-tui/provider-cursor"]
+provider-openrouter = ["provider-openai", "jcode-tui/provider-openrouter"]
+provider-grok-build = ["provider-openrouter"]
+provider-bedrock = ["bedrock", "jcode-tui/provider-bedrock"]
+all-providers = [
+    "provider-openai",
+    "provider-copilot",
+    "provider-antigravity",
+    "provider-gemini",
+    "provider-cursor",
+    "provider-bedrock",
+    "provider-openrouter",
+    "provider-grok-build",
+]
 # Internal release feature: build a supported OpenSSL inside the CentOS 7
 # compatibility image while preserving the glibc 2.17 runtime baseline.
 linux-compat-vendored-openssl = ["jcode-tui/linux-compat-vendored-openssl"]

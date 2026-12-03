@@ -1,6 +1,7 @@
 mod accessors;
 mod account_failover;
 mod account_selection;
+mod built;
 pub mod activation;
 pub mod anthropic;
 pub mod antigravity;

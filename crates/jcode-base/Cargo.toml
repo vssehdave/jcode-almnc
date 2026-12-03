@@ -147,6 +147,23 @@ embeddings = ["dep:jcode-embedding"]
 # jcode-provider-bedrock (aws-sdk); forward there. Without it the Bedrock
 # provider still compiles but live calls return an explanatory error.
 bedrock = ["jcode-provider-bedrock/aws-sdk"]
+# Compile-time provider gates; implications mirror crate dependencies.
+provider-openai = []
+provider-copilot = ["provider-openai"]
+provider-antigravity = []
+provider-gemini = ["provider-openai", "provider-antigravity", "provider-openrouter"]
+provider-cursor = []
+provider-bedrock = ["bedrock"]
+provider-openrouter = ["provider-openai"]
+all-providers = [
+    "provider-openai",
+    "provider-copilot",
+    "provider-antigravity",
+    "provider-gemini",
+    "provider-cursor",
+    "provider-bedrock",
+    "provider-openrouter",
+]
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Power", "Win32_System_ProcessStatus", "Win32_System_Registry", "Win32_System_SystemServices", "Win32_System_Threading"] }
