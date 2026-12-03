@@ -739,6 +739,7 @@ fn oauth_account_failover_router_recovers_cached_refresh_rejection() {
     }
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn oauth_account_failover_router_reports_exhaustion_after_distinct_tokens_each_receive_429() {
     for split in [false, true] {
