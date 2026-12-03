@@ -93,7 +93,7 @@ def git_short_hash() -> str:
 
 
 def wrapper_script(version: str, payload_name: str) -> str:
-    # Mirrors the fast-release wrapper produced by scripts/quick-release.sh.
+    # Mirrors the fast-release wrapper produced by the release helper.
     return f"""#!/usr/bin/env sh
 set -eu
 export JCODE_RUNTIME_RELEASE_SEMVER="{version}"

@@ -159,7 +159,6 @@ jobs:
           python3 tests/test_release_ci.py
           python3 scripts/test_safety_budgets.py
           python3 tests/test_bash_platform_guards.py
-          python3 scripts/test_quick_release.py
           python3 scripts/test_preview_release.py
           python3 scripts/test_generate_release_notes.py
           python3 scripts/test_selfdev_release_highlights.py
@@ -168,7 +167,7 @@ jobs:
           python3 scripts/test_reconcile_preview_release.py
           python3 tests/test_verify_public_release.py
           python3 tests/test_watch_release_run.py
-          bash -n scripts/install_justrust_ci.sh scripts/quick-release.sh scripts/generate_release_notes.sh
+          bash -n scripts/install_justrust_ci.sh scripts/generate_release_notes.sh
 
       - name: Compile release automation scripts
         run: python3 -m py_compile scripts/post_discord_release.py scripts/test_post_discord_release.py scripts/compose_before_after.py scripts/test_compose_before_after.py

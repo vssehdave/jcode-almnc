@@ -120,17 +120,6 @@ class ReleaseCITests(unittest.TestCase):
                         self.authorize(FakeAPI(detail=run(conclusion="failure"), job_list=items), preview=True)
                     job["steps"].pop()
 
-    def test_linux_security_cannot_be_skipped_after_advisory_failure(self):
-        items = jobs()
-        items[1].update(conclusion="failure", steps=[
-            dict(name="Enforce warning budget (Linux, macOS)", status="completed", conclusion="failure"),
-            dict(name="Security preflight (Linux)", status="completed", conclusion="skipped"),
-        ])
-        with self.assertRaises(gate.Rejected):
-            self.authorize(FakeAPI(detail=run(conclusion="failure"), job_list=items), preview=True)
-        workflow = (ROOT / ".github/workflows/ci.yml").read_text()
-        self.assertIn("name: Security preflight (Linux)\n        if: ${{ !cancelled() && runner.os == 'Linux' }}", workflow)
-
     def test_preview_rejects_incomplete_or_malformed_step_evidence(self):
         for evidence in (None, [], [None], [dict(name="Check formatting", status="completed",
                                                 conclusion="success")]):
@@ -321,8 +310,6 @@ class ReleaseCITests(unittest.TestCase):
     def test_job_names_match_actual_workflow(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
         self.assertIn("name: Quality Guardrails", workflow)
-        self.assertIn("name: Build & Test (${{ matrix.os }})", workflow)
-        self.assertIn("os: [ubuntu-latest, macos-latest]", workflow)
         self.assertIn("name: Build & Test (windows-latest)", workflow)
         self.assertIn("name: Windows ARM64 Release Configuration", workflow)
 

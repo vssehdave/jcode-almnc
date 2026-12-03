@@ -20,8 +20,6 @@ import time
 
 MANDATORY_JOBS = (
     "Quality Guardrails",
-    "Build & Test (ubuntu-latest)",
-    "Build & Test (macos-latest)",
     "Build & Test (windows-latest)",
     "Windows ARM64 Release Configuration",
 )
@@ -40,8 +38,6 @@ PREVIEW_ADVISORY_STEPS = frozenset({
 PREVIEW_ADVISORY_JOBS = {
     "Quality Guardrails": PREVIEW_ADVISORY_STEPS,
     "Format": frozenset({"Check formatting"}),
-    "Build & Test (ubuntu-latest)": frozenset({"Enforce warning budget (Linux, macOS)"}),
-    "Build & Test (macos-latest)": frozenset({"Enforce warning budget (Linux, macOS)"}),
 }
 
 # A failed advisory job still contains platform-inapplicable steps and a cache
@@ -49,19 +45,6 @@ PREVIEW_ADVISORY_JOBS = {
 # All other skipped steps, including tests and security checks, remain fatal.
 PREVIEW_OPTIONAL_SKIPS = {
     "Quality Guardrails": frozenset({"Post Run Swatinem/rust-cache@v2"}),
-    "Build & Test (ubuntu-latest)": frozenset({
-        "Check PowerShell script syntax (Windows)",
-        "Post Run Swatinem/rust-cache@v2",
-    }),
-    "Build & Test (macos-latest)": frozenset({
-        "Install mold linker (Linux)",
-        "Run automatic model discovery regressions (Linux only)",
-        "Run embedding numeric-stability cohort (Linux only)",
-        "Run TUI library tests (Linux only)",
-        "Check PowerShell script syntax (Windows)",
-        "Security preflight (Linux)",
-        "Post Run Swatinem/rust-cache@v2",
-    }),
 }
 
 

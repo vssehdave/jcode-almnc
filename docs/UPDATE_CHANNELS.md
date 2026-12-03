@@ -11,7 +11,7 @@ curl -fsSL https://jcode.sh/install | bash -s -- --prerelease
 ```
 
 This single command:
-1. Installs the latest published prerelease build for your platform (currently Linux x86_64).
+1. Installs the latest published prerelease build for your platform (Windows only).
 2. Saves `update_channel = "preview"` in `[features]` inside `~/.jcode/config.toml` so future automatic updates stay on prereleases.
 3. Live-reloads any running jcode server and connected TUI sessions onto the new build without dropping sessions.
 
@@ -29,8 +29,7 @@ jcode update --prerelease
 
 ## How prerelease discovery works
 
-Prerelease discovery checks published, non-draft GitHub prereleases matching either:
-- `selfdev-<platform>-<40-hex-sha>` (e.g. `selfdev-linux-<commit>`)
+Prerelease discovery checks published, non-draft GitHub prereleases matching:
 - `v<major>.<minor>.<patch>-preview.<N>` (positive integer `N` without leading zeroes)
 
 It selects the newest published prerelease with an asset for your platform and `SHA256SUMS`. Downloads must pass SHA-256 checksum verification. Drafts, incomplete uploads, and stable releases are never selected as prerelease candidates. Automatic checks never downgrade an installed build.
