@@ -116,6 +116,7 @@ provider-antigravity = ["jcode-app-core/provider-antigravity"]
 provider-gemini = ["provider-openai", "provider-antigravity", "provider-openrouter", "jcode-app-core/provider-gemini"]
 provider-cursor = ["jcode-app-core/provider-cursor"]
 provider-openrouter = ["provider-openai", "jcode-app-core/provider-openrouter"]
+provider-grok-build = ["provider-openrouter", "jcode-app-core/provider-grok-build"]
 provider-bedrock = ["bedrock", "jcode-app-core/provider-bedrock"]
 all-providers = [
     "provider-openai",
@@ -125,6 +126,7 @@ all-providers = [
     "provider-cursor",
     "provider-bedrock",
     "provider-openrouter",
+    "provider-grok-build",
 ]
 linux-compat-vendored-openssl = ["jcode-app-core/linux-compat-vendored-openssl"]
 mmdr-size-api = ["jcode-tui-mermaid/mmdr-size-api"]

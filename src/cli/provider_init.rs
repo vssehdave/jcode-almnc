@@ -1377,6 +1377,11 @@ pub async fn login_and_bootstrap_provider(
             disable_subscription_runtime_mode();
             Arc::new(provider::MultiProvider::with_preference(true))
         }
+        #[cfg(not(feature = "provider-grok-build"))]
+        LoginProviderTarget::GrokBuild => anyhow::bail!(
+            "provider grok-build is not built into this jcode; rebuild with --features provider-grok-build"
+        ),
+        #[cfg(feature = "provider-grok-build")]
         LoginProviderTarget::GrokBuild => {
             disable_subscription_runtime_mode();
             crate::provider::external::instantiate_external_provider(
@@ -1664,6 +1669,11 @@ async fn init_provider_with_model_policy(
             )?;
             unreachable!("provider is not built")
         }
+        #[cfg(not(feature = "provider-grok-build"))]
+        ProviderChoice::GrokBuild => anyhow::bail!(
+            "provider grok-build is not built into this jcode; rebuild with --features provider-grok-build"
+        ),
+        #[cfg(feature = "provider-grok-build")]
         ProviderChoice::GrokBuild => {
             disable_subscription_runtime_mode();
             init_notice("Using Grok Build subscription (Grok CLI login, direct HTTPS)");

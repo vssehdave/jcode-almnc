@@ -315,6 +315,23 @@ async fn run_context_audit_for_target(
     audit_openrouter_context_windows(provider_id, display_name).await
 }
 
+#[cfg(not(feature = "provider-openrouter"))]
+async fn audit_openrouter_context_windows(
+    provider_id: String,
+    display_name: String,
+) -> AuthTestContextAuditReport {
+    AuthTestContextAuditReport {
+        provider: provider_id,
+        display_name,
+        checked_models: 0,
+        skipped_models_without_context: 0,
+        mismatches: Vec::new(),
+        success: false,
+        detail: "provider openrouter is not built into this jcode; rebuild with --features provider-openrouter".to_string(),
+    }
+}
+
+#[cfg(feature = "provider-openrouter")]
 async fn audit_openrouter_context_windows(
     provider_id: String,
     display_name: String,

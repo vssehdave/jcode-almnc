@@ -154,6 +154,7 @@ provider-antigravity = ["dep:jcode-provider-antigravity"]
 provider-gemini = ["dep:jcode-provider-gemini", "provider-openai", "provider-antigravity", "provider-openrouter"]
 provider-cursor = []
 provider-bedrock = ["bedrock"]
+provider-grok-build = ["provider-openrouter"]
 provider-openrouter = ["provider-openai"]
 all-providers = [
     "provider-openai",
@@ -163,6 +164,7 @@ all-providers = [
     "provider-cursor",
     "provider-bedrock",
     "provider-openrouter",
+    "provider-grok-build",
 ]
 
 [target.'cfg(windows)'.dependencies]

@@ -1488,6 +1488,11 @@ impl NativeProviderKind {
             Self::Cursor => anyhow::bail!(
                 "provider cursor is not built into this jcode; rebuild with --features provider-cursor"
             ),
+            #[cfg(not(feature = "provider-copilot"))]
+            Self::Copilot => anyhow::bail!(
+                "provider copilot is not built into this jcode; rebuild with --features provider-copilot"
+            ),
+            #[cfg(feature = "provider-copilot")]
             Self::Copilot => {
                 // `new()` requires a loadable GitHub token; fall back to an empty
                 // token so the offline tier can still construct the runtime for
@@ -1518,15 +1523,17 @@ impl NativeProviderKind {
                 // so the runtime points at the user's Azure deployment.
                 jcode_base::auth::azure::apply_runtime_env()
                     .context("apply Azure OpenAI runtime env")?;
-                let runtime = jcode_provider_openrouter_runtime::OpenRouterProvider::new()
-                    .context("construct Azure OpenAI (OpenRouter transport) runtime")?;
+                let runtime = jcode_base::provider::external::instantiate_openrouter_runtime(
+                    jcode_base::provider::external::OpenRouterRuntimeSpec::Default,
+                )
+                .context("construct Azure OpenAI (OpenRouter transport) runtime")?;
                 // Azure exposes a single user-configured deployment rather than a
                 // live catalog; pin the runtime to it so the catalog/picker
                 // checks have a model to assert.
                 if let Some(model) = jcode_base::auth::azure::load_model() {
                     let _ = runtime.set_model(&model);
                 }
-                std::sync::Arc::new(runtime)
+                runtime
             }
         };
         Ok(runtime)

@@ -165,6 +165,7 @@ pub(crate) fn maybe_schedule_profile_catalog_refresh(
 pub fn instantiate_openrouter_runtime(
     spec: OpenRouterRuntimeSpec,
 ) -> anyhow::Result<Arc<dyn Provider>> {
+    super::built::ensure_provider_built(super::built::ActiveProvider::OpenRouter)?;
     let factory = openrouter_factory_slot()
         .read()
         .unwrap_or_else(|poisoned| poisoned.into_inner())
@@ -232,9 +233,20 @@ pub fn instantiate_external_provider(key: &str) -> Option<Arc<dyn Provider>> {
     factory()
 }
 
+fn runtime_built(key: &str) -> bool {
+    match key {
+        COPILOT_RUNTIME => cfg!(feature = "provider-copilot"),
+        GROK_BUILD_RUNTIME => cfg!(feature = "provider-grok-build"),
+        _ => true,
+    }
+}
+
 /// Instantiate `key`, logging a wiring warning when credentials exist but the
 /// runtime was never registered by the composition root.
 pub(crate) fn instantiate_expected_external_provider(key: &str) -> Option<Arc<dyn Provider>> {
+    if !runtime_built(key) {
+        return None;
+    }
     let provider = instantiate_external_provider(key);
     if provider.is_none() {
         crate::logging::warn(&format!(

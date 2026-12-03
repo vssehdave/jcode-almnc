@@ -111,6 +111,7 @@ impl MultiProvider {
                 }
             }
             ActiveProvider::Copilot => {
+                built::ensure_provider_built(ActiveProvider::Copilot)?;
                 let copilot = self
                     .copilot_api
                     .read()
@@ -190,6 +191,7 @@ impl MultiProvider {
                 }
             }
             ActiveProvider::OpenRouter => {
+                built::ensure_provider_built(ActiveProvider::OpenRouter)?;
                 let openrouter = self.active_openrouter_execution_provider();
                 if let Some(openrouter) = openrouter {
                     self.bind_provider_session(openrouter.as_ref());
@@ -253,6 +255,7 @@ impl MultiProvider {
                 }
             }
             ActiveProvider::Copilot => {
+                built::ensure_provider_built(ActiveProvider::Copilot)?;
                 let copilot = self
                     .copilot_api
                     .read()
@@ -362,6 +365,7 @@ impl MultiProvider {
                 }
             }
             ActiveProvider::OpenRouter => {
+                built::ensure_provider_built(ActiveProvider::OpenRouter)?;
                 let openrouter = self.active_openrouter_execution_provider();
                 if let Some(openrouter) = openrouter {
                     self.bind_provider_session(openrouter.as_ref());
