@@ -1374,6 +1374,9 @@ pub async fn login_and_bootstrap_provider(
             Arc::new(provider::MultiProvider::new())
         }
         LoginProviderTarget::OpenAi => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::OpenAI,
+            )?;
             disable_subscription_runtime_mode();
             Arc::new(provider::MultiProvider::with_preference(true))
         }
@@ -1390,15 +1393,24 @@ pub async fn login_and_bootstrap_provider(
             .ok_or_else(|| anyhow::anyhow!("Grok Build runtime is not registered"))?
         }
         LoginProviderTarget::OpenAiApiKey => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::OpenAI,
+            )?;
             disable_subscription_runtime_mode();
             select_initial_model_provider("openai");
             Arc::new(provider::MultiProvider::with_preference(true))
         }
         LoginProviderTarget::OpenRouter => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::OpenRouter,
+            )?;
             disable_subscription_runtime_mode();
             Arc::new(provider::MultiProvider::new())
         }
         LoginProviderTarget::Bedrock => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::Bedrock,
+            )?;
             disable_subscription_runtime_mode();
             select_initial_model_provider("bedrock");
             Arc::new(provider::MultiProvider::new())
@@ -1440,6 +1452,9 @@ pub async fn login_and_bootstrap_provider(
             unreachable!("provider is not built")
         }
         LoginProviderTarget::Copilot => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::Copilot,
+            )?;
             disable_subscription_runtime_mode();
             Arc::new(provider::MultiProvider::new())
         }
@@ -1611,6 +1626,9 @@ async fn init_provider_with_model_policy(
             Arc::new(provider::MultiProvider::with_preference_fast(false))
         }
         ProviderChoice::Openai => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::OpenAI,
+            )?;
             disable_subscription_runtime_mode();
             ensure_openai_auth_allowed_for_explicit_choice()?;
             init_notice("Using OpenAI as the initial provider (use /model to switch)");
@@ -1618,6 +1636,9 @@ async fn init_provider_with_model_policy(
             Arc::new(provider::MultiProvider::with_preference_fast(true))
         }
         ProviderChoice::OpenaiApi => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::OpenAI,
+            )?;
             disable_subscription_runtime_mode();
             ensure_external_api_key_auth_allowed_for_explicit_choice("OPENAI_API_KEY")?;
             init_notice("Using OpenAI API key as the initial provider (use /model to switch)");
@@ -1641,6 +1662,9 @@ async fn init_provider_with_model_policy(
             unreachable!("provider is not built")
         }
         ProviderChoice::Copilot => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::Copilot,
+            )?;
             disable_subscription_runtime_mode();
             ensure_copilot_auth_allowed_for_explicit_choice()?;
             init_notice("Using GitHub Copilot API as the initial provider (use /model to switch)");
@@ -1685,6 +1709,9 @@ async fn init_provider_with_model_policy(
             .ok_or_else(|| anyhow::anyhow!("Grok Build runtime is not registered"))?
         }
         ProviderChoice::Openrouter => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::OpenRouter,
+            )?;
             disable_subscription_runtime_mode();
             ensure_external_api_key_auth_allowed_for_explicit_choice("OPENROUTER_API_KEY")?;
             init_notice("Using OpenRouter as the initial provider (use /model to switch)");
@@ -1692,6 +1719,9 @@ async fn init_provider_with_model_policy(
             Arc::new(provider::MultiProvider::new_fast())
         }
         ProviderChoice::Bedrock => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::Bedrock,
+            )?;
             disable_subscription_runtime_mode();
             init_notice("Using AWS Bedrock as the initial provider (use /model to switch)");
             select_initial_model_provider("bedrock");

@@ -99,6 +99,7 @@ impl MultiProvider {
                 }
             }
             ActiveProvider::OpenAI => {
+                built::ensure_provider_built(ActiveProvider::OpenAI)?;
                 if let Some(openai) = self.openai_provider() {
                     self.bind_provider_session(openai.as_ref());
                     openai
@@ -237,6 +238,7 @@ impl MultiProvider {
                 }
             }
             ActiveProvider::OpenAI => {
+                built::ensure_provider_built(ActiveProvider::OpenAI)?;
                 if let Some(openai) = self.openai_provider() {
                     self.bind_provider_session(openai.as_ref());
                     openai

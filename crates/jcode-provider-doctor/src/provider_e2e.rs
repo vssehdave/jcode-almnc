@@ -1457,6 +1457,11 @@ impl NativeProviderKind {
         use anyhow::Context as _;
         use jcode_base::provider::Provider;
         let runtime: std::sync::Arc<dyn Provider> = match self {
+            #[cfg(not(feature = "provider-openai"))]
+            Self::OpenAi => anyhow::bail!(
+                "provider openai is not built into this jcode; rebuild with --features provider-openai"
+            ),
+            #[cfg(feature = "provider-openai")]
             Self::OpenAi => {
                 let credentials =
                     jcode_base::auth::codex::load_credentials().unwrap_or_else(|_| {

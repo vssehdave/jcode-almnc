@@ -235,6 +235,7 @@ pub fn instantiate_external_provider(key: &str) -> Option<Arc<dyn Provider>> {
 
 fn runtime_built(key: &str) -> bool {
     match key {
+        OPENAI_RUNTIME => cfg!(feature = "provider-openai"),
         COPILOT_RUNTIME => cfg!(feature = "provider-copilot"),
         GROK_BUILD_RUNTIME => cfg!(feature = "provider-grok-build"),
         _ => true,

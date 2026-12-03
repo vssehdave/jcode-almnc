@@ -215,7 +215,7 @@ jcode-provider-antigravity-runtime = { path = "crates/jcode-provider-antigravity
 jcode-provider-copilot-runtime = { path = "crates/jcode-provider-copilot-runtime", optional = true }
 jcode-provider-openrouter-runtime = { path = "crates/jcode-provider-openrouter-runtime", optional = true }
 jcode-provider-anthropic-runtime = { path = "crates/jcode-provider-anthropic-runtime" }
-jcode-provider-openai-runtime = { path = "crates/jcode-provider-openai-runtime" }
+jcode-provider-openai-runtime = { path = "crates/jcode-provider-openai-runtime", optional = true }
 jcode-provider-grok-build-runtime = { path = "crates/jcode-provider-grok-build-runtime", optional = true }
 jcode-selfdev-types = { path = "crates/jcode-selfdev-types" }
 
@@ -243,7 +243,7 @@ embeddings = ["jcode-tui/embeddings"]
 # Live AWS Bedrock support (the AWS SDK stack) lives in jcode-provider-bedrock;
 # forwards down through jcode-tui -> jcode-app-core -> jcode-base.
 bedrock = ["jcode-tui/bedrock"]
-provider-openai = ["jcode-tui/provider-openai"]
+provider-openai = ["dep:jcode-provider-openai-runtime", "jcode-tui/provider-openai", "jcode-provider-doctor/provider-openai"]
 provider-copilot = ["dep:jcode-provider-copilot-runtime", "provider-openai", "jcode-tui/provider-copilot", "jcode-provider-doctor/provider-copilot"]
 provider-antigravity = ["dep:jcode-provider-antigravity-runtime", "jcode-tui/provider-antigravity", "jcode-provider-doctor/provider-antigravity"]
 provider-gemini = ["dep:jcode-provider-gemini-runtime", "provider-openai", "provider-antigravity", "provider-openrouter", "jcode-tui/provider-gemini", "jcode-provider-doctor/provider-gemini"]

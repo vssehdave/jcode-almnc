@@ -275,6 +275,7 @@ pub fn register_external_provider_runtimes() {
     // API-backed OpenAI routes use Codex/platform credentials. The runtime is
     // still registered without them so browser-backed ChatGPT models remain
     // usable through the logged-in Firefox session.
+    #[cfg(feature = "provider-openai")]
     crate::provider::external::register_external_provider_fallible(
         crate::provider::external::OPENAI_RUNTIME,
         || {
