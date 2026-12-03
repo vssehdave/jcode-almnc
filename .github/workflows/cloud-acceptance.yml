@@ -112,7 +112,7 @@ jobs:
           RUSTC="$(rustup which rustc)"
           export RUSTC
           # Hosted CI has no justrust account. Use its supported local CI path.
-          justrust build --local --locked --release --target x86_64-unknown-linux-gnu -p jcode --bin jcode
+          justrust build --local --locked --release --target x86_64-unknown-linux-gnu -p jcode --bin jcode --features provider-openrouter
 
       - name: Run all acceptance layers twice
         timeout-minutes: 40
