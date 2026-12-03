@@ -600,7 +600,6 @@ fn startup_pool_excluded_oauth_default_is_not_a_pool_identity() {
     });
 }
 
-#[cfg(feature = "all-providers")]
 #[test]
 fn startup_pool_claude_default_distinguishes_api_only_auto_from_oauth_alias() {
     for oauth in [false, true] {
@@ -608,6 +607,7 @@ fn startup_pool_claude_default_distinguishes_api_only_auto_from_oauth_alias() {
             let runtime = enter_test_runtime();
             let _guard = runtime.enter();
             let mut pool = startup_pool_fixture();
+            let mut claude_label = String::new();
             crate::env::set_var("ANTHROPIC_API_KEY", "sk-anthropic-test");
             if oauth {
                 let label = auth::claude::upsert_account(auth::claude::AnthropicAccount {
@@ -622,6 +622,7 @@ fn startup_pool_claude_default_distinguishes_api_only_auto_from_oauth_alias() {
                 .unwrap();
                 pool.members.push(format!("claude:{label}"));
                 pool.set_priority(&format!("claude:{label}"), 1);
+                claude_label = label;
             }
             pool.set_priority("openai:openai-otter", 0);
             crate::config::Config::set_default_model(
@@ -633,10 +634,12 @@ fn startup_pool_claude_default_distinguishes_api_only_auto_from_oauth_alias() {
             let router = MultiProvider::new_fast();
             for provider in [router.fork(), router.fork_for_new_session()] {
                 if oauth {
-                    assert_eq!(
-                        provider.oauth_account_label().as_deref(),
-                        Some("openai-otter")
-                    );
+                    let expected = if cfg!(feature = "provider-openai") {
+                        "openai-otter"
+                    } else {
+                        claude_label.as_str()
+                    };
+                    assert_eq!(provider.oauth_account_label().as_deref(), Some(expected));
                 } else {
                     assert_eq!(provider.name(), "Claude");
                     assert_eq!(provider.model(), "claude-opus-4-6");
