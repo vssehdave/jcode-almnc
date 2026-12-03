@@ -121,6 +121,7 @@ fn session_binding_fork_retains_identity_and_rebinding_is_local_to_router() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn session_binding_new_session_fork_starts_unbound() {
     static OBSERVED: std::sync::LazyLock<SessionObservations> =

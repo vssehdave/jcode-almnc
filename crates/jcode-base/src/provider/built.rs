@@ -15,10 +15,6 @@ fn feature_name(provider: ActiveProvider) -> Option<(&'static str, bool)> {
     }
 }
 
-pub(crate) fn is_provider_built(provider: ActiveProvider) -> bool {
-    feature_name(provider).is_none_or(|(_, built)| built)
-}
-
 pub fn ensure_provider_built(provider: ActiveProvider) -> anyhow::Result<()> {
     match feature_name(provider) {
         Some((name, false)) => anyhow::bail!(
@@ -32,6 +28,7 @@ pub fn ensure_provider_built(provider: ActiveProvider) -> anyhow::Result<()> {
 mod tests {
     use super::*;
 
+    #[cfg(not(feature = "provider-gemini"))]
     #[test]
     fn unbuilt_provider_reports_rebuild_hint() {
         let error = ensure_provider_built(ActiveProvider::Gemini).expect_err("gemini not built");

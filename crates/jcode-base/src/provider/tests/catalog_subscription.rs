@@ -885,6 +885,7 @@ fn test_anthropic_pro_no_catalog_and_explicit_long_context_keep_legacy_gates() {
         assert_eq!(anthropic_oauth_route_availability(model), expected);
     });
 }
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_jcode_provider_model_switch_does_not_require_openrouter_key() {
     with_clean_provider_test_env(|| {

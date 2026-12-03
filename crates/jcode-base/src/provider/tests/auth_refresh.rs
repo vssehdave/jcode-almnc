@@ -68,6 +68,7 @@ fn test_set_model_with_auth_refresh_reloads_auth_and_retries_once() {
     assert_eq!(provider.model(), "claude-opus-4-6");
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_on_auth_changed_hot_initializes_openai_and_marks_routes_available() {
     with_clean_provider_test_env(|| {
@@ -365,6 +366,7 @@ fn test_anthropic_model_routes_keep_plain_4_6_available_without_extra_usage() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_on_auth_changed_hot_initializes_openrouter_and_marks_routes_available() {
     with_clean_provider_test_env(|| {
@@ -407,6 +409,7 @@ fn test_on_auth_changed_hot_initializes_openrouter_and_marks_routes_available() 
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_on_auth_changed_preserves_openrouter_model_and_explicit_provider_pin() {
     with_clean_provider_test_env(|| {
@@ -458,6 +461,7 @@ fn test_on_auth_changed_preserves_openrouter_model_and_explicit_provider_pin() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_on_auth_changed_hot_initializes_copilot_and_marks_routes_available() {
     with_clean_provider_test_env(|| {

@@ -92,6 +92,7 @@ fn startup_pool_hydrates_disk_only_exhaustion_before_route_and_request_guards() 
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn startup_pool_tiers_override_last_account_then_fall_back_when_exhausted() {
     with_clean_provider_test_env(|| {
@@ -179,6 +180,7 @@ fn startup_pool_ready_priority_head_wins_over_saved_provider_default() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn startup_pool_saved_account_does_not_pin_new_sessions() {
     with_clean_provider_test_env(|| {
@@ -216,6 +218,7 @@ fn startup_pool_saved_account_does_not_pin_new_sessions() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn startup_pool_head_binds_when_no_config_default_exists() {
     with_clean_provider_test_env(|| {
@@ -259,6 +262,7 @@ fn startup_pool_head_binds_when_no_config_default_exists() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn startup_pool_head_binds_when_config_default_fails_to_apply() {
     with_clean_provider_test_env(|| {
@@ -297,6 +301,7 @@ fn startup_pool_fixture() -> crate::auth::account_pool::AccountPool {
     pool
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn startup_pool_all_exhausted_never_falls_through_to_manual_api_default() {
     with_clean_provider_test_env(|| {
@@ -324,6 +329,7 @@ fn startup_pool_all_exhausted_never_falls_through_to_manual_api_default() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn startup_pool_priority_skips_cooldown_and_returns_after_reset_without_saving_fallback() {
     with_clean_provider_test_env(|| {
@@ -368,6 +374,7 @@ fn startup_pool_priority_skips_cooldown_and_returns_after_reset_without_saving_f
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn startup_pool_explicit_initial_provider_and_model_remain_authoritative() {
     with_clean_provider_test_env(|| {
@@ -385,6 +392,7 @@ fn startup_pool_explicit_initial_provider_and_model_remain_authoritative() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn startup_pool_never_uses_excluded_or_unenrolled_metered_keys() {
     with_clean_provider_test_env(|| {
@@ -404,6 +412,7 @@ fn startup_pool_never_uses_excluded_or_unenrolled_metered_keys() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn startup_pool_api_default_spellings_preserve_credential_pins() {
     for (model, hint) in [
@@ -440,6 +449,7 @@ fn startup_pool_api_default_spellings_preserve_credential_pins() {
     }
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn startup_pool_named_defaults_are_preserved_but_unused_profiles_do_not_shadow_native() {
     for (name, kind, model, hint) in [
@@ -514,6 +524,7 @@ id = "claude-opus-4-6"
     }
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn startup_pool_bare_default_rotates_ready_accounts_without_changing_saved_login() {
     for hint in [None, Some("OpenAI"), Some(" openai "), Some("openai-oauth")] {
@@ -561,6 +572,7 @@ fn startup_pool_bare_default_rotates_ready_accounts_without_changing_saved_login
     }
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn startup_pool_excluded_oauth_default_is_not_a_pool_identity() {
     with_clean_provider_test_env(|| {
@@ -588,6 +600,7 @@ fn startup_pool_excluded_oauth_default_is_not_a_pool_identity() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn startup_pool_claude_default_distinguishes_api_only_auto_from_oauth_alias() {
     for oauth in [false, true] {
@@ -637,6 +650,7 @@ fn startup_pool_claude_default_distinguishes_api_only_auto_from_oauth_alias() {
     }
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn startup_pool_compatible_aliases_rotate_only_enrolled_saved_logins() {
     for hint in [

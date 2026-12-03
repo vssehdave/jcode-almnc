@@ -43,6 +43,7 @@ fn saved_account_routes_preserve_identity_across_restore_and_model_changes() {
     }
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn saved_account_model_selection_is_transactional_and_forks_preserve_account() {
     with_clean_provider_test_env(|| {

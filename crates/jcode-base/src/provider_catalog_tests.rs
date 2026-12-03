@@ -449,6 +449,7 @@ fn matrix_login_provider_ids_and_aliases_are_unique() {
     }
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn matrix_tui_login_selection_supports_numbers_and_names() {
     let providers = tui_login_providers();
@@ -491,6 +492,7 @@ fn matrix_tui_login_selection_supports_numbers_and_names() {
     assert!(resolve_login_selection("google", &providers).is_none());
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn matrix_cli_login_selection_preserves_existing_order() {
     let providers = cli_login_providers();

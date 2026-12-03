@@ -6,6 +6,49 @@ pub use jcode_provider_env::{
 pub use jcode_provider_metadata::*;
 use std::collections::{HashMap, HashSet};
 
+fn login_target_built(target: &LoginProviderTarget) -> bool {
+    match target {
+        LoginProviderTarget::OpenAi | LoginProviderTarget::OpenAiApiKey => {
+            cfg!(feature = "provider-openai")
+        }
+        LoginProviderTarget::OpenRouter => cfg!(feature = "provider-openrouter"),
+        LoginProviderTarget::Bedrock => cfg!(feature = "provider-bedrock"),
+        LoginProviderTarget::Cursor => cfg!(feature = "provider-cursor"),
+        LoginProviderTarget::Copilot => cfg!(feature = "provider-copilot"),
+        LoginProviderTarget::Gemini => cfg!(feature = "provider-gemini"),
+        LoginProviderTarget::Antigravity => cfg!(feature = "provider-antigravity"),
+        LoginProviderTarget::GrokBuild => cfg!(feature = "provider-grok-build"),
+        _ => true,
+    }
+}
+
+fn built_login_providers(providers: Vec<LoginProviderDescriptor>) -> Vec<LoginProviderDescriptor> {
+    providers
+        .into_iter()
+        .filter(|provider| login_target_built(&provider.target))
+        .collect()
+}
+
+pub fn cli_login_providers() -> Vec<LoginProviderDescriptor> {
+    built_login_providers(jcode_provider_metadata::cli_login_providers())
+}
+
+pub fn tui_login_providers() -> Vec<LoginProviderDescriptor> {
+    built_login_providers(jcode_provider_metadata::tui_login_providers())
+}
+
+pub fn server_bootstrap_login_providers() -> Vec<LoginProviderDescriptor> {
+    built_login_providers(jcode_provider_metadata::server_bootstrap_login_providers())
+}
+
+pub fn auto_init_login_providers() -> Vec<LoginProviderDescriptor> {
+    built_login_providers(jcode_provider_metadata::auto_init_login_providers())
+}
+
+pub fn auth_status_login_providers() -> Vec<LoginProviderDescriptor> {
+    built_login_providers(jcode_provider_metadata::auth_status_login_providers())
+}
+
 pub const OPENAI_COMPAT_LOCAL_ENABLED_ENV: &str = "JCODE_OPENAI_COMPAT_LOCAL_ENABLED";
 pub const MINIMAX_CHINA_API_BASE: &str = "https://api.minimaxi.com/v1";
 pub const MINIMAX_CHINA_SETUP_URL: &str = "https://platform.minimaxi.com/docs/llms.txt";

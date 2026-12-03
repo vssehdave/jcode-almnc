@@ -46,7 +46,6 @@ fn route(model: &str, provider: &str, api_method: &str, available: bool) -> Mode
     }
 }
 
-#[cfg(feature = "provider-cursor")]
 #[test]
 fn onboarding_default_selection_follows_global_preference() {
     assert_eq!(onboarding_default_selection(&[]), None);
@@ -65,6 +64,11 @@ fn onboarding_default_selection_follows_global_preference() {
             jcode_provider_core::DEFAULT_CLAUDE_MODEL.to_string()
         ))
     );
+}
+
+#[cfg(feature = "provider-cursor")]
+#[test]
+fn onboarding_default_selection_prefers_cursor() {
     assert_eq!(
         onboarding_default_selection(&["cursor", "gemini"]),
         Some((

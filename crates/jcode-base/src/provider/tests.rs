@@ -582,6 +582,7 @@ fn assert_openai_compatible_route_available(provider: &MultiProvider, model: &st
     );
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn openai_compatible_api_key_setup_makes_configured_model_route_available() {
     with_clean_provider_test_env(|| {
@@ -607,6 +608,7 @@ fn openai_compatible_api_key_setup_makes_configured_model_route_available() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn openai_compatible_api_key_setup_survives_process_restart_without_relogin() {
     with_clean_provider_test_env(|| {
@@ -1177,6 +1179,7 @@ fn prewarm_delegates_only_to_active_provider_without_completing() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn new_session_fork_reloads_changed_config_provider_and_model() {
     with_clean_provider_test_env(|| {

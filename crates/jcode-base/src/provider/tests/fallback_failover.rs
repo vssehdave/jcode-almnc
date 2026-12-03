@@ -331,6 +331,7 @@ fn test_no_provider_error_mentions_tokens_and_details() {
 /// With no OPENROUTER_API_KEY, the old check reported "not configured" and the
 /// failover loop silently rerouted the request to another provider (the user
 /// saw an OpenAI token refresh against api.openai.com).
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_active_compat_profile_counts_as_configured_openrouter_slot() {
     with_clean_provider_test_env(|| {
