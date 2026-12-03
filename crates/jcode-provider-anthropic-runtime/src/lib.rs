@@ -84,6 +84,10 @@ fn messages_url(base: String, suffix: &str) -> String {
     format!("{base}{suffix}")
 }
 
+fn sends_session_id_header(is_oauth: bool) -> bool {
+    is_oauth && trimmed_base_env("ANTHROPIC_BASE_URL").is_some()
+}
+
 fn direct_api_url() -> String {
     if let Some(base) = trimmed_base_env("JCODE_ANTHROPIC_API_BASE") {
         return messages_url(base, "/messages");
@@ -2031,17 +2035,18 @@ async fn stream_response(
                 .map_err(anyhow::Error::msg)?,
         );
     }
-    req = req
-        .header("anthropic-version", API_VERSION)
-        .header("x-claude-code-session-id", oauth_session_id)
-        .header(
-            "accept",
-            if is_oauth {
-                "application/json"
-            } else {
-                "text/event-stream"
-            },
-        );
+    req = req.header("anthropic-version", API_VERSION);
+    if sends_session_id_header(is_oauth) {
+        req = req.header("x-claude-code-session-id", oauth_session_id);
+    }
+    req = req.header(
+        "accept",
+        if is_oauth {
+            "application/json"
+        } else {
+            "text/event-stream"
+        },
+    );
 
     if is_oauth {
         // OAuth tokens require:

@@ -264,3 +264,14 @@ fn oauth_api_url_accepts_base_with_or_without_v1() {
     let _base = EnvVarGuard::set("ANTHROPIC_BASE_URL", "https://gw");
     assert_eq!(oauth_api_url().unwrap(), "https://gw/v1/messages?beta=true");
 }
+
+#[test]
+fn session_id_header_only_for_oauth_on_custom_base() {
+    let _lock = jcode_base::storage::lock_test_env();
+    let _custom = EnvVarGuard::set("ANTHROPIC_BASE_URL", "https://gw");
+    assert!(sends_session_id_header(true));
+    assert!(!sends_session_id_header(false));
+    let _default = EnvVarGuard::set("ANTHROPIC_BASE_URL", "");
+    assert!(!sends_session_id_header(true));
+    assert!(!sends_session_id_header(false));
+}
