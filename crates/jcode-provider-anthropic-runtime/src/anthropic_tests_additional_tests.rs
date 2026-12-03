@@ -227,3 +227,14 @@ fn oauth_request_reaches_custom_base_url() {
         "{head}"
     );
 }
+
+#[test]
+fn oauth_request_carries_claude_code_session_id_header() {
+    let _lock = jcode_base::storage::lock_test_env();
+    let head = capture_oauth_request_head();
+    assert!(
+        head.to_ascii_lowercase()
+            .contains("x-claude-code-session-id: session-abc"),
+        "{head}"
+    );
+}

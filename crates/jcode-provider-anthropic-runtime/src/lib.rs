@@ -2029,6 +2029,7 @@ async fn stream_response(
     }
     req = req
         .header("anthropic-version", API_VERSION)
+        .header("x-claude-code-session-id", oauth_session_id)
         .header(
             "accept",
             if is_oauth {
