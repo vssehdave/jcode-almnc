@@ -409,9 +409,15 @@ pub(super) fn load_inventory() -> Inventory {
     }
 }
 
+#[cfg(not(feature = "provider-antigravity"))]
+fn load_antigravity_quota() -> Option<AntigravityQuota> {
+    None
+}
+
 /// Summarize Antigravity's per-model quotas into the shared pools Google
 /// meters them by. Models that share a remaining fraction and reset time draw
 /// from one pool, so a row shows a handful of limits instead of every model.
+#[cfg(feature = "provider-antigravity")]
 fn load_antigravity_quota() -> Option<AntigravityQuota> {
     if !crate::auth::antigravity::official_cli_available() {
         return None;
@@ -429,6 +435,7 @@ fn load_antigravity_quota() -> Option<AntigravityQuota> {
     })
 }
 
+#[cfg(feature = "provider-antigravity")]
 pub(super) fn antigravity_quota_pools(
     models: &[crate::provider::antigravity::CatalogModel],
 ) -> Vec<(String, u16, Option<String>)> {

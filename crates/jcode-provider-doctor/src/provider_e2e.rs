@@ -19,14 +19,17 @@
 //! over-credited in the ledger.
 
 use crate::live_provider_probes::{
-    fetch_live_openai_compatible_models, run_live_antigravity_native_reasoning_smoke,
-    run_live_antigravity_native_smoke, run_live_antigravity_native_stream_smoke,
-    run_live_antigravity_native_tool_smoke, run_live_claude_native_reasoning_smoke,
+    fetch_live_openai_compatible_models, run_live_claude_native_reasoning_smoke,
     run_live_claude_native_smoke, run_live_claude_native_stream_smoke,
     run_live_claude_native_tool_smoke, run_live_native_provider_reasoning_smoke,
     run_live_native_provider_smoke, run_live_native_provider_stream_smoke,
     run_live_native_provider_tool_smoke, run_live_openai_compatible_smoke,
     run_live_openai_compatible_stream_smoke, run_live_openai_compatible_tool_smoke,
+};
+#[cfg(feature = "provider-antigravity")]
+use crate::live_provider_probes::{
+    run_live_antigravity_native_reasoning_smoke, run_live_antigravity_native_smoke,
+    run_live_antigravity_native_stream_smoke, run_live_antigravity_native_tool_smoke,
 };
 use jcode_base::auth::lifecycle::{
     AuthActivationRequest, activate_auth_change, validate_catalog_invariants,
@@ -953,6 +956,7 @@ async fn run_native_claude_api_checks(
 /// `antigravity:` model-switch prefix; its live-catalog routes carry the
 /// `https` api_method (parsed as [`ModelRouteApiMethod::AntigravityHttps`]) and
 /// the `Antigravity` provider label.
+#[cfg(any(feature = "provider-antigravity", test))]
 fn native_antigravity_wiring_contract() -> WiringContract {
     WiringContract {
         api_method: "https".to_string(),
@@ -967,6 +971,7 @@ fn native_antigravity_wiring_contract() -> WiringContract {
 /// Google OAuth tokens minted by `jcode login --provider antigravity`; the
 /// tokens rotate and are never persisted here, so we record only the source
 /// (and the resolved Google account email when available) without a secret.
+#[cfg(any(feature = "provider-antigravity", test))]
 fn native_antigravity_auth(account: &str) -> LiveVerificationAuth {
     let source = if account.trim().is_empty() {
         "Antigravity Google OAuth via auth.json".to_string()
@@ -982,6 +987,7 @@ fn native_antigravity_auth(account: &str) -> LiveVerificationAuth {
 /// accepts every schema construct jcode emits), then any Gemini model, then any
 /// available catalog model. Returns `None` when the catalog is empty, letting
 /// the caller fall back to the runtime default.
+#[cfg(any(feature = "provider-antigravity", test))]
 fn cheapest_antigravity_model(catalog_models: &[String]) -> Option<String> {
     let is_alias = |m: &&String| m.trim().is_empty() || m.trim() == "default";
     if let Some(flash) = catalog_models.iter().filter(|m| !is_alias(m)).find(|m| {
@@ -1011,6 +1017,7 @@ fn cheapest_antigravity_model(catalog_models: &[String]) -> Option<String> {
 /// translation, and Gemini-3 thought-signature tool round-trips). It records the
 /// same strict checkpoints so the coverage ledger can promote `antigravity` to
 /// READY exactly like a doctor-drivable provider.
+#[cfg(feature = "provider-antigravity")]
 pub async fn run_antigravity_native_e2e(
     provider_id: &str,
     requested_model: Option<&str>,
@@ -1209,6 +1216,7 @@ pub async fn run_antigravity_native_e2e(
 
 /// Drive the three live native-Antigravity probes and fold their results into
 /// the six API-dependent checkpoints, mirroring [`run_native_claude_api_checks`].
+#[cfg(feature = "provider-antigravity")]
 async fn run_native_antigravity_api_checks(
     selected: &str,
     checks: &mut Vec<DoctorCheck>,
@@ -1464,12 +1472,22 @@ impl NativeProviderKind {
                     credentials,
                 ))
             }
+            #[cfg(feature = "provider-gemini")]
             Self::Gemini => {
                 std::sync::Arc::new(jcode_provider_gemini_runtime::GeminiProvider::new())
             }
+            #[cfg(not(feature = "provider-gemini"))]
+            Self::Gemini => anyhow::bail!(
+                "provider gemini is not built into this jcode; rebuild with --features provider-gemini"
+            ),
+            #[cfg(feature = "provider-cursor")]
             Self::Cursor => {
                 std::sync::Arc::new(jcode_provider_cursor_runtime::CursorCliProvider::new())
             }
+            #[cfg(not(feature = "provider-cursor"))]
+            Self::Cursor => anyhow::bail!(
+                "provider cursor is not built into this jcode; rebuild with --features provider-cursor"
+            ),
             Self::Copilot => {
                 // `new()` requires a loadable GitHub token; fall back to an empty
                 // token so the offline tier can still construct the runtime for

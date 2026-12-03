@@ -46,6 +46,7 @@ fn route(model: &str, provider: &str, api_method: &str, available: bool) -> Mode
     }
 }
 
+#[cfg(feature = "provider-cursor")]
 #[test]
 fn onboarding_default_selection_follows_global_preference() {
     assert_eq!(onboarding_default_selection(&[]), None);

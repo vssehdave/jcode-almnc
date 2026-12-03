@@ -697,6 +697,7 @@ fn test_anthropic_api_long_context_not_gated_by_oauth_extra_usage() {
     });
 }
 
+#[cfg(feature = "provider-cursor")]
 #[test]
 fn test_anthropic_full_routes_use_each_routes_own_catalog() {
     with_clean_provider_test_env(|| {
@@ -751,6 +752,7 @@ fn configure_catalog_pro_account() {
     assert!(!crate::auth::claude::is_max_subscription());
 }
 
+#[cfg(feature = "provider-cursor")]
 #[test]
 fn test_anthropic_pro_explicit_oauth_catalog_wins_in_both_pickers() {
     with_clean_provider_test_env(|| {
@@ -780,6 +782,7 @@ fn test_anthropic_pro_explicit_oauth_catalog_wins_in_both_pickers() {
     });
 }
 
+#[cfg(feature = "provider-cursor")]
 #[test]
 fn test_anthropic_pro_api_catalog_cannot_override_oauth_absence() {
     with_clean_provider_test_env(|| {
@@ -829,6 +832,7 @@ fn test_anthropic_pro_api_catalog_cannot_override_oauth_absence() {
     });
 }
 
+#[cfg(feature = "provider-cursor")]
 #[test]
 fn test_anthropic_discovered_oauth_model_still_requires_login_in_both_pickers() {
     with_clean_provider_test_env(|| {

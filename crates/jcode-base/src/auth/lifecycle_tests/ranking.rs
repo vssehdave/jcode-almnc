@@ -786,6 +786,7 @@ fn preferred_model_for_provider_picks_newest_flagship_for_every_provider() {
     }
 }
 
+#[cfg(feature = "provider-antigravity")]
 #[test]
 fn antigravity_defaults_to_gemini_4_neon_low_over_gemini_3_and_other_neon_efforts() {
     assert_eq!(

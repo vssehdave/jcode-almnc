@@ -808,10 +808,12 @@ impl StubExternalRuntime {
         }
     }
 
+    #[cfg(feature = "provider-cursor")]
     fn cursor() -> Self {
         Self::new("cursor", "Cursor", "cursor", cursor::AVAILABLE_MODELS)
     }
 
+    #[cfg(feature = "provider-antigravity")]
     fn antigravity() -> Self {
         Self::new(
             "antigravity",
@@ -941,10 +943,12 @@ impl Provider for StubExternalRuntime {
     }
 }
 
+#[cfg(feature = "provider-cursor")]
 fn test_cursor_runtime() -> Arc<dyn Provider> {
     Arc::new(StubExternalRuntime::cursor())
 }
 
+#[cfg(feature = "provider-antigravity")]
 fn test_antigravity_runtime() -> Arc<dyn Provider> {
     Arc::new(StubExternalRuntime::antigravity())
 }
@@ -971,7 +975,9 @@ fn register_test_external_runtimes() {
     external::register_external_provider(external::OPENAI_RUNTIME, || {
         test_openai_runtime() as Arc<dyn Provider>
     });
+    #[cfg(feature = "provider-cursor")]
     external::register_external_provider(external::CURSOR_RUNTIME, test_cursor_runtime);
+    #[cfg(feature = "provider-antigravity")]
     external::register_external_provider(external::ANTIGRAVITY_RUNTIME, test_antigravity_runtime);
     external::register_external_provider(external::COPILOT_RUNTIME, test_copilot_runtime);
     // OpenRouter tests exercise the real runtime (profile-scoped catalogs,
@@ -1008,6 +1014,7 @@ fn test_openrouter_runtime() -> anyhow::Result<Arc<dyn Provider>> {
     external::instantiate_openrouter_runtime(external::OpenRouterRuntimeSpec::Default)
 }
 
+#[cfg(feature = "provider-cursor")]
 fn test_multi_provider_with_cursor() -> MultiProvider {
     MultiProvider {
         anthropic: RwLock::new(None),
@@ -1065,6 +1072,7 @@ impl Provider for NativeBridgeProvider {
 /// result is written back onto its stream. The agent loop reaches the runtime
 /// through `MultiProvider`, so a `None` here silently dropped every result and
 /// hung Cursor turns right after the local tool finished.
+#[cfg(feature = "provider-cursor")]
 #[test]
 fn cursor_native_result_sender_reaches_the_active_cursor_runtime() {
     let runtime = enter_test_runtime();
@@ -1130,6 +1138,7 @@ impl Provider for PrewarmRecordingProvider {
     }
 }
 
+#[cfg(feature = "provider-cursor")]
 #[test]
 fn prewarm_delegates_only_to_active_provider_without_completing() {
     let runtime = enter_test_runtime();

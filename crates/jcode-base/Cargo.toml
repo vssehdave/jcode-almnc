@@ -73,11 +73,11 @@ jcode-provider-core = { path = "../jcode-provider-core" }
 # default-features=false so this crate's `bedrock` feature (below) controls the
 # AWS SDK stack; the pure model-metadata/credential-detection layer is always on.
 jcode-provider-bedrock = { path = "../jcode-provider-bedrock", default-features = false }
-jcode-provider-antigravity = { path = "../jcode-provider-antigravity" }
+jcode-provider-antigravity = { path = "../jcode-provider-antigravity", optional = true }
 jcode-provider-copilot = { path = "../jcode-provider-copilot" }
 jcode-provider-openai = { path = "../jcode-provider-openai" }
 jcode-provider-openrouter = { path = "../jcode-provider-openrouter" }
-jcode-provider-gemini = { path = "../jcode-provider-gemini" }
+jcode-provider-gemini = { path = "../jcode-provider-gemini", optional = true }
 # NOTE: this foundation layer intentionally does NOT depend on any `jcode-tui-*`
 # crate. The two pure-data/string symbols it used to reach for (`ResumeTarget`,
 # `reasoning_line_markup`) were moved to `jcode-session-types` and
@@ -150,8 +150,8 @@ bedrock = ["jcode-provider-bedrock/aws-sdk"]
 # Compile-time provider gates; implications mirror crate dependencies.
 provider-openai = []
 provider-copilot = ["provider-openai"]
-provider-antigravity = []
-provider-gemini = ["provider-openai", "provider-antigravity", "provider-openrouter"]
+provider-antigravity = ["dep:jcode-provider-antigravity"]
+provider-gemini = ["dep:jcode-provider-gemini", "provider-openai", "provider-antigravity", "provider-openrouter"]
 provider-cursor = []
 provider-bedrock = ["bedrock"]
 provider-openrouter = ["provider-openai"]

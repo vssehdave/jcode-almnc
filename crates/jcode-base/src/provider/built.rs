@@ -1,4 +1,4 @@
-use jcode_provider_core::ActiveProvider;
+pub use jcode_provider_core::ActiveProvider;
 
 fn feature_name(provider: ActiveProvider) -> Option<(&'static str, bool)> {
     match provider {
@@ -19,7 +19,7 @@ pub(crate) fn is_provider_built(provider: ActiveProvider) -> bool {
     feature_name(provider).is_none_or(|(_, built)| built)
 }
 
-pub(crate) fn ensure_provider_built(provider: ActiveProvider) -> anyhow::Result<()> {
+pub fn ensure_provider_built(provider: ActiveProvider) -> anyhow::Result<()> {
     match feature_name(provider) {
         Some((name, false)) => anyhow::bail!(
             "provider {name} is not built into this jcode; rebuild with --features provider-{name}"

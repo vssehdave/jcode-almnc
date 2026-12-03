@@ -223,14 +223,17 @@ pub fn register_external_provider_runtimes() {
         crate::provider::external::GROK_BUILD_RUNTIME,
         || std::sync::Arc::new(jcode_provider_grok_build_runtime::GrokBuildProvider::new()),
     );
+    #[cfg(feature = "provider-gemini")]
     crate::provider::external::register_external_provider(
         crate::provider::external::GEMINI_RUNTIME,
         || std::sync::Arc::new(jcode_provider_gemini_runtime::GeminiProvider::new()),
     );
+    #[cfg(feature = "provider-cursor")]
     crate::provider::external::register_external_provider(
         crate::provider::external::CURSOR_RUNTIME,
         || std::sync::Arc::new(jcode_provider_cursor_runtime::CursorCliProvider::new()),
     );
+    #[cfg(feature = "provider-antigravity")]
     crate::provider::external::register_external_provider(
         crate::provider::external::ANTIGRAVITY_RUNTIME,
         || std::sync::Arc::new(jcode_provider_antigravity_runtime::AntigravityProvider::new()),

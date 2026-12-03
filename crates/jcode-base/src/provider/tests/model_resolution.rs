@@ -1778,6 +1778,7 @@ fn test_explicit_copilot_prefix_treats_claude_like_model_as_provider_local() {
     });
 }
 
+#[cfg(feature = "provider-cursor")]
 #[test]
 fn test_initial_provider_does_not_block_provider_specific_model_switch() {
     with_clean_provider_test_env(|| {

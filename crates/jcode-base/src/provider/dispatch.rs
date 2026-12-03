@@ -128,6 +128,7 @@ impl MultiProvider {
                 }
             }
             ActiveProvider::Antigravity => {
+                built::ensure_provider_built(ActiveProvider::Antigravity)?;
                 let antigravity = self.antigravity_provider();
                 if let Some(antigravity) = antigravity {
                     self.bind_provider_session(antigravity.as_ref());
@@ -141,6 +142,7 @@ impl MultiProvider {
                 }
             }
             ActiveProvider::Gemini => {
+                built::ensure_provider_built(ActiveProvider::Gemini)?;
                 let gemini = self
                     .gemini
                     .read()
@@ -158,6 +160,7 @@ impl MultiProvider {
                 }
             }
             ActiveProvider::Cursor => {
+                built::ensure_provider_built(ActiveProvider::Cursor)?;
                 let cursor = self
                     .cursor
                     .read()
@@ -273,6 +276,7 @@ impl MultiProvider {
                 }
             }
             ActiveProvider::Antigravity => {
+                built::ensure_provider_built(ActiveProvider::Antigravity)?;
                 let antigravity = self.antigravity_provider();
                 if let Some(antigravity) = antigravity {
                     self.bind_provider_session(antigravity.as_ref());
@@ -292,6 +296,7 @@ impl MultiProvider {
                 }
             }
             ActiveProvider::Gemini => {
+                built::ensure_provider_built(ActiveProvider::Gemini)?;
                 let gemini = self
                     .gemini
                     .read()
@@ -315,6 +320,7 @@ impl MultiProvider {
                 }
             }
             ActiveProvider::Cursor => {
+                built::ensure_provider_built(ActiveProvider::Cursor)?;
                 let cursor = self
                     .cursor
                     .read()

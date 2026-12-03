@@ -502,6 +502,7 @@ fn test_on_auth_changed_hot_initializes_copilot_and_marks_routes_available() {
     });
 }
 
+#[cfg(feature = "provider-antigravity")]
 #[test]
 fn test_startup_initializes_antigravity_from_official_cli() {
     with_clean_provider_test_env(|| {
@@ -534,6 +535,7 @@ fn test_startup_initializes_antigravity_from_official_cli() {
     });
 }
 
+#[cfg(feature = "provider-antigravity")]
 #[test]
 fn test_on_auth_changed_hot_initializes_antigravity_from_official_cli() {
     with_clean_provider_test_env(|| {
@@ -585,6 +587,7 @@ fn test_on_auth_changed_hot_initializes_antigravity_from_official_cli() {
     });
 }
 
+#[cfg(feature = "provider-antigravity")]
 #[test]
 fn test_multi_provider_antigravity_routes_do_not_include_legacy_duplicate_entries() {
     let provider = MultiProvider {
@@ -679,6 +682,7 @@ fn test_summarize_model_catalog_refresh_still_counts_meaningful_detail_changes()
     assert_eq!(summary.routes_changed, 1);
 }
 
+#[cfg(feature = "provider-gemini")]
 #[test]
 fn test_on_auth_changed_hot_initializes_gemini_and_marks_routes_available() {
     with_clean_provider_test_env(|| {
@@ -755,6 +759,7 @@ fn test_on_auth_changed_hot_initializes_gemini_and_marks_routes_available() {
     });
 }
 
+#[cfg(feature = "provider-cursor")]
 #[test]
 fn test_on_auth_changed_hot_initializes_cursor_and_marks_routes_available() {
     with_clean_provider_test_env(|| {

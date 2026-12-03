@@ -27,13 +27,18 @@ tokio = { version = "1", features = ["time"] }
 # (auth, provider runtimes, provider_catalog, live_tests). Feature unification
 # in the root binary re-enables embeddings/bedrock there.
 jcode-base = { path = "../jcode-base", default-features = false }
-jcode-provider-gemini-runtime = { path = "../jcode-provider-gemini-runtime" }
+jcode-provider-gemini-runtime = { path = "../jcode-provider-gemini-runtime", optional = true }
 jcode-provider-anthropic-runtime = { path = "../jcode-provider-anthropic-runtime" }
 jcode-provider-openai-runtime = { path = "../jcode-provider-openai-runtime" }
 jcode-provider-openrouter-runtime = { path = "../jcode-provider-openrouter-runtime" }
-jcode-provider-cursor-runtime = { path = "../jcode-provider-cursor-runtime" }
-jcode-provider-antigravity-runtime = { path = "../jcode-provider-antigravity-runtime" }
+jcode-provider-cursor-runtime = { path = "../jcode-provider-cursor-runtime", optional = true }
+jcode-provider-antigravity-runtime = { path = "../jcode-provider-antigravity-runtime", optional = true }
 jcode-provider-copilot-runtime = { path = "../jcode-provider-copilot-runtime" }
+
+[features]
+provider-antigravity = ["dep:jcode-provider-antigravity-runtime", "jcode-base/provider-antigravity"]
+provider-gemini = ["dep:jcode-provider-gemini-runtime", "provider-antigravity", "jcode-base/provider-gemini"]
+provider-cursor = ["dep:jcode-provider-cursor-runtime", "jcode-base/provider-cursor"]
 
 [dev-dependencies]
 # The auth-lifecycle driver tests run inside jcode-base's auth test sandbox.

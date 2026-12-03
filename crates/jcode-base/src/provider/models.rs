@@ -1,4 +1,5 @@
 use crate::auth;
+#[cfg(feature = "provider-cursor")]
 use crate::provider::cursor;
 
 #[path = "models_catalog.rs"]
@@ -690,13 +691,22 @@ pub fn provider_for_model_with_hint(
         Some("gemini")
     } else if let Some(provider) = core_provider_for_model_with_hint(model, None) {
         Some(provider)
-    } else if crate::provider::antigravity::is_known_model(model) {
-        Some("antigravity")
-    } else if cursor::is_known_model(model) {
-        Some("cursor")
     } else {
-        None
+        known_leaf_provider_for_model(model)
     }
+}
+
+fn known_leaf_provider_for_model(model: &str) -> Option<&'static str> {
+    #[cfg(feature = "provider-antigravity")]
+    if crate::provider::antigravity::is_known_model(model) {
+        return Some("antigravity");
+    }
+    #[cfg(feature = "provider-cursor")]
+    if cursor::is_known_model(model) {
+        return Some("cursor");
+    }
+    let _ = model;
+    None
 }
 
 /// Detect which provider a model belongs to

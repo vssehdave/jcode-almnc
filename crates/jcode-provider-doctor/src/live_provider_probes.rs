@@ -16,6 +16,7 @@ use jcode_base::message::{ContentBlock, Message, Role, StreamEvent, ToolDefiniti
 use jcode_base::provider::Provider;
 use jcode_base::provider_catalog::{OpenAiCompatibleProfile, ResolvedOpenAiCompatibleProfile};
 use jcode_provider_anthropic_runtime::AnthropicProvider;
+#[cfg(feature = "provider-antigravity")]
 use jcode_provider_antigravity_runtime::AntigravityProvider;
 
 /// Resolve the per-request timeout for an OpenAI-compatible smoke probe.
@@ -1100,6 +1101,7 @@ pub async fn run_live_claude_native_reasoning_smoke(
 // `provider-doctor antigravity` exercises the exact path a real session uses.
 
 /// Build a fresh native Antigravity provider pinned to `model`.
+#[cfg(feature = "provider-antigravity")]
 fn build_native_antigravity_provider(model: &str) -> anyhow::Result<AntigravityProvider> {
     let provider = AntigravityProvider::new();
     provider
@@ -1109,6 +1111,7 @@ fn build_native_antigravity_provider(model: &str) -> anyhow::Result<AntigravityP
 }
 
 /// Stage: non-streaming chat completion (a single coherent final answer).
+#[cfg(feature = "provider-antigravity")]
 pub async fn run_live_antigravity_native_smoke(
     model: &str,
 ) -> anyhow::Result<jcode_base::live_tests::LiveVerificationStage> {
@@ -1163,6 +1166,7 @@ pub async fn run_live_antigravity_native_smoke(
 ///
 /// The Antigravity runtime streams SSE responses from `streamGenerateContent`
 /// and emits live thinking/text deltas as chunks arrive.
+#[cfg(feature = "provider-antigravity")]
 pub async fn run_live_antigravity_native_stream_smoke(
     model: &str,
 ) -> anyhow::Result<jcode_base::live_tests::LiveVerificationStage> {
@@ -1258,6 +1262,7 @@ pub async fn run_live_antigravity_native_stream_smoke(
 /// position N"` field failure (a single round-trip cannot). Evidence for the
 /// `tool_call_parse`, `tool_execution_loop`, `tool_result_followup`, and
 /// `real_jcode_tool_smoke` checkpoints.
+#[cfg(feature = "provider-antigravity")]
 pub async fn run_live_antigravity_native_tool_smoke(
     model: &str,
 ) -> anyhow::Result<jcode_base::live_tests::LiveVerificationStage> {
@@ -1270,6 +1275,7 @@ pub async fn run_live_antigravity_native_tool_smoke(
 /// Delegates to the shared [`run_live_native_provider_reasoning_smoke`] so
 /// Antigravity records whether the resolved model streams reasoning thought
 /// summaries (`ThinkingDelta`) or hides reasoning behind an opaque signal.
+#[cfg(feature = "provider-antigravity")]
 pub async fn run_live_antigravity_native_reasoning_smoke(
     model: &str,
 ) -> anyhow::Result<jcode_base::live_tests::LiveVerificationStage> {
@@ -1869,7 +1875,7 @@ pub async fn run_live_native_provider_tool_smoke(
 mod tool_replay;
 use tool_replay::*;
 
-#[cfg(test)]
+#[cfg(all(test, feature = "provider-gemini", feature = "provider-antigravity"))]
 mod live_gemini_thought_tests {
     use super::*;
     use jcode_provider_gemini_runtime::GeminiProvider;
