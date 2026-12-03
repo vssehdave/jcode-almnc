@@ -321,8 +321,11 @@ pub fn default_model_for_provider(provider_id: &str) -> Option<&'static str> {
         }
         "openai" | "openai-api" | "codex" => Some(jcode_provider_core::DEFAULT_OPENAI_MODEL),
         "copilot" => Some(crate::provider::copilot::DEFAULT_MODEL),
+        #[cfg(feature = "provider-gemini")]
         "gemini" => Some(crate::provider::gemini::DEFAULT_MODEL),
+        #[cfg(feature = "provider-antigravity")]
         "antigravity" => Some(crate::provider::antigravity::DEFAULT_FALLBACK_MODEL),
+        #[cfg(feature = "provider-cursor")]
         "cursor" => Some(crate::provider::cursor::DEFAULT_MODEL),
         _ => None,
     }

@@ -1,3 +1,5 @@
+#![cfg(feature = "provider-openrouter")]
+
 use anyhow::Result;
 use jcode::auth::{AuthState, AuthStatus};
 use jcode::provider::Provider;

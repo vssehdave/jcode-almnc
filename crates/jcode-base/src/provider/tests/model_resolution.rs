@@ -100,6 +100,7 @@ fn test_available_models_display_uses_route_models_and_filters_placeholder_rows(
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_cerebras_model_routes_are_profile_scoped_and_unique() {
     with_clean_provider_test_env(|| {
@@ -163,6 +164,7 @@ fn test_cerebras_model_routes_are_profile_scoped_and_unique() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_direct_chutes_ignores_legacy_openrouter_catalog_cache() {
     with_clean_provider_test_env(|| {
@@ -250,6 +252,7 @@ fn test_direct_chutes_ignores_legacy_openrouter_catalog_cache() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_auth_changed_preserves_existing_direct_profile_session() {
     with_clean_provider_test_env(|| {
@@ -314,6 +317,7 @@ fn test_auth_changed_preserves_existing_direct_profile_session() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_auth_changed_replaces_template_direct_profile_for_new_logins() {
     with_clean_provider_test_env(|| {
@@ -360,6 +364,7 @@ fn test_auth_changed_replaces_template_direct_profile_for_new_logins() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_state_space_openrouter_default_survives_switch_to_nvidia_nim() {
     with_clean_provider_test_env(|| {
@@ -546,6 +551,7 @@ fn test_session_route_restore_request_matrix_preserves_runtime_identity() {
     }
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_openrouter_and_compatible_profile_transition_invariants() {
     with_clean_provider_test_env(|| {
@@ -633,6 +639,7 @@ fn test_openrouter_and_compatible_profile_transition_invariants() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_set_model_accepts_bare_openai_openrouter_pin_when_openrouter_available() {
     with_clean_provider_test_env(|| {
@@ -669,6 +676,7 @@ fn test_set_model_accepts_bare_openai_openrouter_pin_when_openrouter_available()
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_active_compatible_route_treats_claude_like_bare_model_as_provider_local() {
     with_clean_provider_test_env(|| {
@@ -739,6 +747,7 @@ fn test_multi_provider_with_openrouter(openrouter: Arc<dyn Provider>) -> MultiPr
     }
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_bare_model_served_by_active_catalog_profile_stays_on_that_profile() {
     with_clean_provider_test_env(|| {
@@ -771,6 +780,7 @@ fn test_bare_model_served_by_active_catalog_profile_stays_on_that_profile() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_bare_model_absent_from_active_catalog_profile_still_rebinds_to_openrouter() {
     with_clean_provider_test_env(|| {
@@ -802,6 +812,7 @@ fn test_bare_model_absent_from_active_catalog_profile_still_rebinds_to_openroute
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_active_compatible_route_preserves_custom_at_sign_model_ids() {
     with_clean_provider_test_env(|| {
@@ -850,6 +861,7 @@ fn test_active_compatible_route_preserves_custom_at_sign_model_ids() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_config_default_provider_openai_compatible_keeps_gpt_model_provider_local() {
     with_clean_provider_test_env(|| {
@@ -907,6 +919,7 @@ fn test_config_default_provider_openai_compatible_keeps_gpt_model_provider_local
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_custom_compatible_model_routes_do_not_request_openrouter_rewrite() {
     with_clean_provider_test_env(|| {
@@ -1018,6 +1031,7 @@ fn test_configured_direct_compatible_profiles_are_listed_without_openrouter_key(
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_named_config_provider_models_appear_in_picker_and_are_selectable() {
     // Issue #444: models declared under `[[providers.<name>.models]]` in
@@ -1127,6 +1141,7 @@ input = ["image"]
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_config_default_provider_deepseek_applies_without_openrouter_key() {
     // Issue #448: `default_provider = "deepseek"` + `default_model =
@@ -1166,6 +1181,7 @@ fn test_config_default_provider_deepseek_applies_without_openrouter_key() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_profile_prefixed_model_switch_reinitializes_direct_compatible_runtime() {
     with_clean_provider_test_env(|| {
@@ -1512,6 +1528,7 @@ fn test_config_default_model_with_credential_prefix_applies_model_and_pin() {
     }
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_multi_provider_fork_switch_request_preserves_route_identity_state_space() {
     with_clean_provider_test_env(|| {
@@ -1705,6 +1722,7 @@ fn test_multi_provider_fork_switch_request_preserves_route_identity_state_space(
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_deepseek_direct_profile_supports_reasoning_effort_via_multi_provider() {
     with_clean_provider_test_env(|| {
@@ -1778,6 +1796,7 @@ fn test_explicit_copilot_prefix_treats_claude_like_model_as_provider_local() {
     });
 }
 
+#[cfg(feature = "provider-cursor")]
 #[test]
 fn test_initial_provider_does_not_block_provider_specific_model_switch() {
     with_clean_provider_test_env(|| {
@@ -1912,6 +1931,7 @@ fn spawn_single_response_chat_server_or() -> (String, std::sync::mpsc::Receiver<
     (format!("http://{addr}/v1"), request_rx)
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn default_named_openai_compatible_provider_uses_direct_compatible_request_path() {
     let _lock = crate::storage::lock_test_env();
@@ -2022,6 +2042,7 @@ model_catalog = false
 /// builder leaks the `provider` routing object / OpenRouter-only headers and
 /// causes strict third-party gateways to reject the request with
 /// 400 "Unrecognized chat message".
+#[cfg(feature = "all-providers")]
 #[test]
 fn default_named_openai_compatible_with_catalog_uses_direct_compatible_request_path() {
     let _lock = crate::storage::lock_test_env();
@@ -2109,6 +2130,7 @@ default_model = "opaque/model@id"
     );
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn runtime_display_name_tracks_active_openai_compatible_profile() {
     // Regression for issue #329: switching to a direct OpenAI-compatible
@@ -2166,6 +2188,7 @@ fn runtime_display_name_tracks_active_openai_compatible_profile() {
 /// "Model celeris-1 not supported by Anthropic provider", because bare ids
 /// match none of the built-in model-name heuristics and fell through to the
 /// active provider.
+#[cfg(feature = "all-providers")]
 #[test]
 fn bare_openai_compatible_model_ids_route_to_their_profile_not_the_active_provider() {
     with_clean_provider_test_env(|| {

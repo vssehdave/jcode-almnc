@@ -27,13 +27,21 @@ tokio = { version = "1", features = ["time"] }
 # (auth, provider runtimes, provider_catalog, live_tests). Feature unification
 # in the root binary re-enables embeddings/bedrock there.
 jcode-base = { path = "../jcode-base", default-features = false }
-jcode-provider-gemini-runtime = { path = "../jcode-provider-gemini-runtime" }
+jcode-provider-gemini-runtime = { path = "../jcode-provider-gemini-runtime", optional = true }
 jcode-provider-anthropic-runtime = { path = "../jcode-provider-anthropic-runtime" }
-jcode-provider-openai-runtime = { path = "../jcode-provider-openai-runtime" }
-jcode-provider-openrouter-runtime = { path = "../jcode-provider-openrouter-runtime" }
-jcode-provider-cursor-runtime = { path = "../jcode-provider-cursor-runtime" }
-jcode-provider-antigravity-runtime = { path = "../jcode-provider-antigravity-runtime" }
-jcode-provider-copilot-runtime = { path = "../jcode-provider-copilot-runtime" }
+jcode-provider-openai-runtime = { path = "../jcode-provider-openai-runtime", optional = true }
+jcode-provider-openrouter-runtime = { path = "../jcode-provider-openrouter-runtime", optional = true }
+jcode-provider-cursor-runtime = { path = "../jcode-provider-cursor-runtime", optional = true }
+jcode-provider-antigravity-runtime = { path = "../jcode-provider-antigravity-runtime", optional = true }
+jcode-provider-copilot-runtime = { path = "../jcode-provider-copilot-runtime", optional = true }
+
+[features]
+provider-openai = ["dep:jcode-provider-openai-runtime", "jcode-base/provider-openai"]
+provider-antigravity = ["dep:jcode-provider-antigravity-runtime", "jcode-base/provider-antigravity"]
+provider-gemini = ["dep:jcode-provider-gemini-runtime", "provider-openai", "provider-openrouter", "provider-antigravity", "jcode-base/provider-gemini"]
+provider-cursor = ["dep:jcode-provider-cursor-runtime", "jcode-base/provider-cursor"]
+provider-copilot = ["dep:jcode-provider-copilot-runtime", "provider-openai", "jcode-base/provider-copilot"]
+provider-openrouter = ["dep:jcode-provider-openrouter-runtime", "provider-openai", "jcode-base/provider-openrouter"]
 
 [dev-dependencies]
 # The auth-lifecycle driver tests run inside jcode-base's auth test sandbox.

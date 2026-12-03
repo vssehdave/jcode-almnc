@@ -115,6 +115,7 @@ fn test_active_provider_env_only_seeds_sessions_when_explicitly_selected() {
     });
 }
 
+#[cfg(feature = "provider-cursor")]
 #[test]
 fn test_cursor_models_are_included_in_available_models_display_when_configured() {
     with_clean_provider_test_env(|| {
@@ -125,6 +126,7 @@ fn test_cursor_models_are_included_in_available_models_display_when_configured()
     });
 }
 
+#[cfg(feature = "provider-cursor")]
 #[test]
 fn test_cursor_models_are_included_in_model_routes_when_configured() {
     with_clean_provider_test_env(|| {
@@ -139,6 +141,7 @@ fn test_cursor_models_are_included_in_model_routes_when_configured() {
     });
 }
 
+#[cfg(feature = "provider-cursor")]
 #[test]
 fn test_set_model_switches_to_cursor_for_cursor_models() {
     with_clean_provider_test_env(|| {
@@ -154,6 +157,7 @@ fn test_set_model_switches_to_cursor_for_cursor_models() {
     });
 }
 
+#[cfg(feature = "provider-cursor")]
 #[test]
 fn test_set_model_supports_explicit_cursor_prefix() {
     with_clean_provider_test_env(|| {
@@ -327,6 +331,7 @@ fn test_no_provider_error_mentions_tokens_and_details() {
 /// With no OPENROUTER_API_KEY, the old check reported "not configured" and the
 /// failover loop silently rerouted the request to another provider (the user
 /// saw an OpenAI token refresh against api.openai.com).
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_active_compat_profile_counts_as_configured_openrouter_slot() {
     with_clean_provider_test_env(|| {

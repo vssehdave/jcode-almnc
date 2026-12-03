@@ -18,8 +18,10 @@ pub mod provider_e2e;
 #[cfg(test)]
 mod lifecycle_driver;
 
+#[cfg(feature = "provider-antigravity")]
+pub use provider_e2e::run_antigravity_native_e2e;
 pub use provider_e2e::{
     DoctorCheck, DoctorReport, DoctorSpend, DoctorTier, NativeProviderKind,
-    native_doctor_supports_provider, run_antigravity_native_e2e, run_claude_native_e2e,
-    run_generic_native_e2e, run_provider_e2e,
+    native_doctor_supports_provider, run_claude_native_e2e, run_generic_native_e2e,
+    run_provider_e2e,
 };

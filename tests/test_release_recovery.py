@@ -64,22 +64,17 @@ class WorkflowGraphTests(unittest.TestCase):
         self.assertEqual(self.needs, {
             "create-release": [],
             "recovery-preflight": ["create-release"],
-            "build-linux-macos": ["create-release", "recovery-preflight"],
             "build-windows": ["create-release", "recovery-preflight"],
             "publish-windows": ["create-release", "build-windows"],
-            "build-freebsd": ["create-release", "recovery-preflight"],
             "ci-gate": ["create-release"],
-            "build-linux-hosted": ["create-release", "recovery-preflight"],
-            "linux-arm-runtime": ["create-release", "build-linux-hosted"],
-            "release": ["create-release", "ci-gate", "build-linux-hosted", "build-linux-macos", "publish-windows"],
+            "release": ["create-release", "ci-gate", "publish-windows"],
         })
         self.assertIn("github.repository == '1jehuang/jcode'", self.conditions["create-release"])
         self.assertEqual(self.conditions["recovery-preflight"],
                          "github.event_name == 'workflow_dispatch' && inputs.recovery == 'windows-listener'")
 
     def test_all_terminal_ancestor_results(self):
-        for job in ("build-linux-macos", "build-linux-hosted", "build-windows", "build-freebsd",
-                    "publish-windows", "release"):
+        for job in ("build-windows", "publish-windows", "release"):
             ancestors = sorted(self.ancestors(job))
             for statuses in itertools.product(("success", "skipped", "failure", "cancelled"),
                                               repeat=len(ancestors)):
@@ -115,21 +110,6 @@ class WorkflowGraphTests(unittest.TestCase):
         results["recovery-preflight"] = "success"
         self.assertTrue(self.eligible("publish-windows", results))
 
-    def test_validation_triggers_and_executes_release_checks(self):
-        workflow = (ROOT / ".github/workflows/release-recovery.yml").read_text()
-        for event in ("pull_request", "push"):
-            section = re.search(rf"^  {event}:\n(.*?)(?=^  \w+:)", workflow, re.M | re.S).group(1)
-            for path in (".github/workflows/release.yml", ".github/workflows/release-recovery.yml",
-                         ".github/workflows/windows-companion.yml", ".github/scripts/verify_windows_install.ps1",
-                         "scripts/*release*", "scripts/test_*release*.py", "tests/*release*.py",
-                         "scripts/install.sh", "scripts/install_justrust_ci.sh", "scripts/build_linux_compat.sh"):
-                self.assertIn(f"- '{path}'", section, (event, path))
-        self.assertIn('fetch-depth: 0', workflow)
-        self.assertIn("python3 -m unittest discover -s tests -p '*release*.py'", workflow)
-        self.assertIn("python3 -m unittest discover -s scripts -p 'test_*release*.py'", workflow)
-        self.assertIn("bash scripts/test_install_release_metadata.sh", workflow)
-
-
 class RecoveryTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(dir=os.environ.get("JCODE_SCRATCH_DIR"))
@@ -161,13 +141,13 @@ class RecoveryTests(unittest.TestCase):
                 self.assertEqual(self.git("rev-parse", f"refs/tags/{tag}^{{commit}}"), before)
                 changed = set(self.git("diff", "--name-only").splitlines())
                 self.assertIn(SOURCE, changed)
-                self.assertLessEqual(changed, {SOURCE, "scripts/build_linux_compat.sh", "scripts/install_justrust_ci.sh"})
+                self.assertLessEqual(changed, {SOURCE, "scripts/install_justrust_ci.sh"})
                 data = json.loads((self.repo / "release-provenance.json").read_text())
                 self.assertEqual(data["fix_commit"], FIX)
                 self.assertEqual(data["tag_commit"], before)
                 self.assertEqual(data["workflow_commit"], self.workflow_sha)
                 self.assertEqual(data["repaired_sha256"], hashlib.sha256((self.repo / SOURCE).read_bytes()).hexdigest())
-                for helper in ("scripts/install_justrust_ci.sh", "scripts/build_linux_compat.sh"):
+                for helper in ("scripts/install_justrust_ci.sh",):
                     self.assertEqual(data["release_helpers"][helper], hashlib.sha256((self.repo / helper).read_bytes()).hexdigest())
                     self.assertTrue(os.access(self.repo / helper, os.X_OK))
                 self.assertNotEqual(self.run_repair(tag=tag).returncode, 0)
@@ -278,23 +258,23 @@ class RecoveryTests(unittest.TestCase):
     def test_workflow_identity_and_publication_gates(self):
         workflow = (ROOT / ".github/workflows/release.yml").read_text()
         self.assertNotIn("GITHUB_REF_NAME", workflow)
-        self.assertEqual(workflow.count("ref: ${{ needs.create-release.outputs.tag_sha }}"), 7)
-        self.assertEqual(workflow.count("name: Apply reviewed release source recovery"), 7)
+        self.assertEqual(workflow.count("ref: ${{ needs.create-release.outputs.tag_sha }}"), 4)
+        self.assertEqual(workflow.count("name: Apply reviewed release source recovery"), 4)
         self.assertIn("Require successful exact-commit CI for unpatched source", workflow)
         self.assertIn("Check and test exact repaired companion source", workflow)
         self.assertIn("Release tag no longer matches the triggering commit", workflow)
-        self.assertEqual(workflow.count("needs: [create-release, recovery-preflight]"), 4)
-        self.assertEqual(workflow.count("Verify release build preserved Cargo.lock"), 3)
+        self.assertEqual(workflow.count("needs: [create-release, recovery-preflight]"), 1)
+        self.assertEqual(workflow.count("Verify release build preserved Cargo.lock"), 1)
         self.assertIn("cancel-in-progress: false", workflow)
         self.assertEqual(workflow.count('--check-public-state "$RELEASE_TAG"'), 2)
         self.assertIn('gh release upload "${RELEASE_TAG}" release-provenance.json --clobber', workflow)
-        # Every asset upload (linux/macos matrix, Windows, FreeBSD, finalize)
+        # Every asset upload (Windows, finalize)
         # refreshes SHA256SUMS so late async platforms stay covered.
-        self.assertEqual(workflow.count("scripts/release_refresh_checksums.sh"), 6)
-        self.assertIn("needs: [create-release, ci-gate, build-linux-hosted, build-linux-macos, publish-windows]", workflow)
+        self.assertEqual(workflow.count("scripts/release_refresh_checksums.sh"), 2)
+        self.assertIn("needs: [create-release, ci-gate, publish-windows]", workflow)
         self.assertIn("Get-AuthenticodeSignature", workflow)
         windows = workflow.split("  build-windows:\n", 1)[1].split("  publish-windows:\n", 1)[0]
-        preflight = workflow.split("  recovery-preflight:\n", 1)[1].split("  build-linux-macos:\n", 1)[0]
+        preflight = workflow.split("  recovery-preflight:\n", 1)[1].split("  build-windows:\n", 1)[0]
         self.assertEqual(workflow.count('JUSTRUST_DISABLE: "1"'), 2)
         self.assertIn('JUSTRUST_DISABLE: "1"', preflight)
         self.assertIn('JUSTRUST_DISABLE: "1"', windows)

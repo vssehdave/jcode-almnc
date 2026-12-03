@@ -114,6 +114,24 @@ jemalloc-prof = ["jcode-base/jemalloc-prof"]
 embeddings = ["jcode-base/embeddings"]
 # live AWS Bedrock support lives in jcode-base (provider/bedrock); forward there.
 bedrock = ["jcode-base/bedrock"]
+provider-openai = ["jcode-base/provider-openai"]
+provider-copilot = ["provider-openai", "jcode-base/provider-copilot"]
+provider-antigravity = ["jcode-base/provider-antigravity"]
+provider-gemini = ["provider-openai", "provider-antigravity", "provider-openrouter", "jcode-base/provider-gemini"]
+provider-cursor = ["jcode-base/provider-cursor"]
+provider-openrouter = ["provider-openai", "jcode-base/provider-openrouter"]
+provider-grok-build = ["provider-openrouter", "jcode-base/provider-grok-build"]
+provider-bedrock = ["bedrock", "jcode-base/provider-bedrock"]
+all-providers = [
+    "provider-openai",
+    "provider-copilot",
+    "provider-antigravity",
+    "provider-gemini",
+    "provider-cursor",
+    "provider-bedrock",
+    "provider-openrouter",
+    "provider-grok-build",
+]
 # Used only by the CentOS 7 portable Linux release build.
 linux-compat-vendored-openssl = ["jcode-notify-email/linux-compat-vendored-openssl"]
 # PDF text extraction lives in this crate (tool/read.rs).

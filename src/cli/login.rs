@@ -274,12 +274,28 @@ pub async fn run_login(
     Ok(())
 }
 
+fn ensure_login_target_built(target: &LoginProviderTarget) -> Result<()> {
+    use crate::provider::built::{ActiveProvider, ensure_provider_built};
+    let provider = match target {
+        LoginProviderTarget::OpenAi | LoginProviderTarget::OpenAiApiKey => ActiveProvider::OpenAI,
+        LoginProviderTarget::OpenRouter => ActiveProvider::OpenRouter,
+        LoginProviderTarget::Bedrock => ActiveProvider::Bedrock,
+        LoginProviderTarget::Cursor => ActiveProvider::Cursor,
+        LoginProviderTarget::Copilot => ActiveProvider::Copilot,
+        LoginProviderTarget::Gemini => ActiveProvider::Gemini,
+        LoginProviderTarget::Antigravity => ActiveProvider::Antigravity,
+        _ => return Ok(()),
+    };
+    ensure_provider_built(provider)
+}
+
 pub async fn run_login_provider(
     provider: LoginProviderDescriptor,
     account_label: Option<&str>,
     options: LoginOptions,
 ) -> Result<()> {
     options.validate()?;
+    ensure_login_target_built(&provider.target)?;
     if options.cancel {
         return cancel_scriptable_login(provider, &options);
     }

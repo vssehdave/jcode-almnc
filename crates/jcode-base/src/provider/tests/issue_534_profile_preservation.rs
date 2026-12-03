@@ -1,3 +1,4 @@
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_named_profile_survives_failed_openrouter_switch_then_transitions_on_success() {
     with_clean_provider_test_env(|| {

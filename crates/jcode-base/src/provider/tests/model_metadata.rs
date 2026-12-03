@@ -5,6 +5,7 @@ fn test_provider_for_model_unknown() {
     assert_eq!(provider_for_model("unknown-model"), None);
 }
 
+#[cfg(feature = "provider-cursor")]
 #[test]
 fn test_provider_for_model_cursor() {
     assert_eq!(provider_for_model("composer-2-fast"), Some("cursor"));

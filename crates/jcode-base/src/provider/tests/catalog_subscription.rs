@@ -700,7 +700,7 @@ fn test_anthropic_api_long_context_not_gated_by_oauth_extra_usage() {
 #[test]
 fn test_anthropic_full_routes_use_each_routes_own_catalog() {
     with_clean_provider_test_env(|| {
-        let provider = test_multi_provider_with_cursor();
+        let provider = test_multi_provider_claude_only();
         populate_anthropic_models_for_scope(
             &anthropic_catalog_scope_for_route(false),
             vec!["claude-api-only".into()],
@@ -770,7 +770,7 @@ fn test_anthropic_pro_explicit_oauth_catalog_wins_in_both_pickers() {
             .unwrap();
         assert!(oauth.available);
         assert!(oauth.detail.is_empty());
-        let provider = test_multi_provider_with_cursor();
+        let provider = test_multi_provider_claude_only();
         let mut full = Vec::new();
         catalog_routes::append_anthropic_routes(&provider, &mut full, true, false);
         assert!(
@@ -818,7 +818,7 @@ fn test_anthropic_pro_api_catalog_cannot_override_oauth_absence() {
                 .iter()
                 .any(|r| r.api_method == "claude-oauth" && !r.available)
         );
-        let provider = test_multi_provider_with_cursor();
+        let provider = test_multi_provider_claude_only();
         routes.clear();
         catalog_routes::append_anthropic_routes(&provider, &mut routes, true, true);
         assert!(
@@ -849,7 +849,7 @@ fn test_anthropic_discovered_oauth_model_still_requires_login_in_both_pickers() 
             .unwrap();
         assert!(!oauth.available);
         assert_eq!(oauth.detail, "no Claude login");
-        let provider = test_multi_provider_with_cursor();
+        let provider = test_multi_provider_claude_only();
         routes.clear();
         catalog_routes::append_anthropic_routes(&provider, &mut routes, false, false);
         let oauth = routes
@@ -881,6 +881,7 @@ fn test_anthropic_pro_no_catalog_and_explicit_long_context_keep_legacy_gates() {
         assert_eq!(anthropic_oauth_route_availability(model), expected);
     });
 }
+#[cfg(feature = "all-providers")]
 #[test]
 fn test_jcode_provider_model_switch_does_not_require_openrouter_key() {
     with_clean_provider_test_env(|| {

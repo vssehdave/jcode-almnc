@@ -54,6 +54,7 @@ impl Provider for SessionRecordingProvider {
     }
 }
 
+#[cfg(feature = "provider-cursor")]
 #[test]
 fn session_binding_reaches_prewarm_and_both_dispatch_modes_after_runtime_replacement() {
     let runtime = enter_test_runtime();
@@ -93,6 +94,7 @@ fn session_binding_reaches_prewarm_and_both_dispatch_modes_after_runtime_replace
     });
 }
 
+#[cfg(feature = "provider-cursor")]
 #[test]
 fn session_binding_fork_retains_identity_and_rebinding_is_local_to_router() {
     let runtime = enter_test_runtime();
@@ -119,6 +121,7 @@ fn session_binding_fork_retains_identity_and_rebinding_is_local_to_router() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn session_binding_new_session_fork_starts_unbound() {
     static OBSERVED: std::sync::LazyLock<SessionObservations> =

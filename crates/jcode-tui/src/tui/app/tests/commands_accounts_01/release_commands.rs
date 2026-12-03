@@ -34,15 +34,11 @@ fn test_cut_release_alias_starts_fast_release_turn() {
 #[test]
 fn test_fast_release_prompt_uses_selfdev_cache() {
     let fast_prompt = super::commands::build_fast_release_prompt();
-    assert!(fast_prompt.contains("quick-release.sh --prepare-fast"));
-    assert!(fast_prompt.contains("quick-release.sh --fast-local"));
-    assert!(fast_prompt.contains("warm target/selfdev cache"));
-    assert!(fast_prompt.contains("Do not run the separate local macOS cross-build"));
+    assert!(!fast_prompt.contains("quick-release"));
+    assert!(fast_prompt.contains("release.yml"));
+    assert!(fast_prompt.contains("Windows x86_64 and aarch64"));
     assert!(fast_prompt.contains("last published release tag"));
     assert!(fast_prompt.contains("changelog/discord/v<version>.json"));
-    let prepare = fast_prompt.find("--prepare-fast").unwrap();
-    let bump = fast_prompt.find("Bump the version").unwrap();
-    assert!(prepare < bump);
 }
 
 #[test]
@@ -60,12 +56,10 @@ fn test_fast_macos_release_command_uses_prepared_cross_build() {
     assert!(notice.content.contains("fast macOS release"));
 
     let prompt = super::commands::build_fast_macos_release_prompt();
-    assert!(prompt.contains("quick-release.sh --prepare-fast-macos"));
-    assert!(prompt.contains("quick-release.sh --fast-macos-local"));
-    assert!(prompt.contains("macOS arm64"));
-    let prepare = prompt.find("--prepare-fast-macos").unwrap();
-    let bump = prompt.find("Bump the version").unwrap();
-    assert!(prepare < bump);
+    assert!(!prompt.contains("quick-release"));
+    assert!(prompt.contains("Windows only"));
+    assert!(prompt.contains("/remote-release"));
+    assert!(!prompt.contains("Bump the version"));
 }
 
 #[test]
@@ -80,9 +74,8 @@ fn test_help_topic_shows_fast_macos_release_details() {
         .expect("missing help response");
     assert_eq!(msg.role, "system");
     assert!(msg.content.contains("/fast-macos-release"));
-    assert!(msg.content.contains("--prepare-fast-macos"));
-    assert!(msg.content.contains("--fast-macos-local"));
-    assert!(msg.content.contains("osxcross"));
+    assert!(msg.content.contains("Windows only"));
+    assert!(!msg.content.contains("quick-release"));
 }
 
 #[test]
@@ -103,7 +96,8 @@ fn test_remote_release_command_uses_tag_only_ci_path() {
         .contains("Starting logical commits + push + remote release"));
 
     let prompt = super::commands::build_remote_release_prompt();
-    assert!(prompt.contains("quick-release.sh --remote"));
+    assert!(!prompt.contains("quick-release"));
+    assert!(prompt.contains("release.yml"));
     assert!(prompt.contains("without any local build"));
     assert!(prompt.contains("publication gated"));
     assert!(prompt.contains("Only use the following Jcode-specific procedure"));
@@ -142,9 +136,8 @@ fn test_help_topic_shows_cut_release_command_details() {
         .expect("missing help response");
     assert_eq!(msg.role, "system");
     assert!(msg.content.contains("/fast-release"));
-    assert!(msg.content.contains("--prepare-fast"));
-    assert!(msg.content.contains("--fast-local"));
-    assert!(msg.content.contains("target/selfdev"));
+    assert!(msg.content.contains("release.yml"));
+    assert!(!msg.content.contains("quick-release"));
     assert!(msg.content.contains("compatibility alias"));
 }
 
@@ -160,7 +153,8 @@ fn test_help_topic_shows_remote_release_command_details() {
         .expect("missing help response");
     assert_eq!(msg.role, "system");
     assert!(msg.content.contains("/remote-release"));
-    assert!(msg.content.contains("--remote"));
+    assert!(msg.content.contains("release.yml"));
+    assert!(!msg.content.contains("quick-release"));
     assert!(msg.content.contains("without running any local build"));
     assert!(msg.content.contains("remains a draft"));
 }
@@ -169,7 +163,6 @@ fn test_help_topic_shows_remote_release_command_details() {
 fn test_release_prompts_require_green_metadata_ci_before_tagging_or_staging() {
     for prompt in [
         super::commands::build_fast_release_prompt(),
-        super::commands::build_fast_macos_release_prompt(),
         super::commands::build_remote_release_prompt(),
         super::commands::build_merge_remote_release_prompt(),
     ] {
@@ -182,17 +175,15 @@ fn test_release_prompts_require_green_metadata_ci_before_tagging_or_staging() {
         assert!(prompt.contains("published release downloads"));
         assert!(prompt.contains("installer smoke checks"));
         assert!(!prompt.contains("push the tag immediately"));
-        assert!(!prompt.contains("publish that Linux asset and the GitHub release immediately"));
-        assert!(!prompt.contains("publish the prepared macOS arm64 asset and GitHub release immediately"));
-        let gate = prompt.find("Before invoking a tagging or staging release helper").unwrap();
-        let helper = prompt.find("Then run scripts/quick-release.sh").unwrap();
-        assert!(gate < helper, "metadata CI must precede tagging or staging");
+        let gate = prompt.find("Before pushing the release tag").unwrap();
+        let tag = prompt.find("Then push tag v<version>").unwrap();
+        assert!(gate < tag, "metadata CI must precede tagging");
     }
 }
 
 #[test]
 fn test_release_help_requires_ci_and_verified_publication() {
-    for command in ["fast-release", "fast-macos-release", "remote-release", "cut-release"] {
+    for command in ["fast-release", "remote-release", "cut-release"] {
         let mut app = create_test_app();
         app.input = format!("/help {command}");
         app.submit_input();

@@ -175,6 +175,7 @@ fn account_routing_fixture(
     (provider, attempts, AccountRoutingFixtureCleanup)
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn account_router_prompts_before_any_alternate_request_in_both_completion_modes() {
     with_clean_provider_test_env(|| {
@@ -257,6 +258,7 @@ fn account_router_cached_failure_skips_spent_and_excluded_accounts_without_reque
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn account_router_does_not_rotate_invalid_requests() {
     with_clean_provider_test_env(|| {
@@ -276,6 +278,7 @@ fn account_router_does_not_rotate_invalid_requests() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn account_router_respects_disabled_failover() {
     with_clean_provider_test_env(|| {
@@ -342,6 +345,7 @@ impl Provider for ApiKeyAccountRoutingProvider {
     }
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn account_router_api_key_requests_ignore_and_preserve_oauth_cooldown() {
     with_clean_provider_test_env(|| {
@@ -394,6 +398,7 @@ fn account_router_api_key_requests_ignore_and_preserve_oauth_cooldown() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn account_router_api_key_limit_does_not_rotate_or_poison_oauth_accounts() {
     with_clean_provider_test_env(|| {
@@ -520,6 +525,7 @@ fn bind_fixture_account(
     }));
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn pinned_complete_can_cross_pool_boundary_for_context_or_disabled_same_provider() {
     with_clean_provider_test_env(|| {
@@ -597,6 +603,7 @@ fn pinned_complete_can_cross_pool_boundary_for_context_or_disabled_same_provider
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn auto_subscription_failure_is_pinned_before_any_api_spending() {
     with_clean_provider_test_env(|| {
@@ -639,6 +646,7 @@ fn auto_subscription_failure_is_pinned_before_any_api_spending() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn auto_initial_account_skips_known_quota_before_sending_in_both_modes() {
     with_clean_provider_test_env(|| {
@@ -868,6 +876,7 @@ fn context_failover_never_offers_known_too_small_routes() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn pinned_account_prompts_use_session_identity_and_apply_without_global_override() {
     with_clean_provider_test_env(|| {
@@ -932,6 +941,7 @@ fn pinned_account_prompts_use_session_identity_and_apply_without_global_override
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn pool_order_can_choose_explicit_api_before_same_vendor_oauth() {
     with_clean_provider_test_env(|| {
@@ -980,6 +990,7 @@ fn pool_order_can_choose_explicit_api_before_same_vendor_oauth() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn missing_or_excluded_pins_never_fallback() {
     with_clean_provider_test_env(|| {

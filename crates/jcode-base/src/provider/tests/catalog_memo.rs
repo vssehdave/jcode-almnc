@@ -276,6 +276,7 @@ fn model_routes_memo_serves_repeats_and_invalidates_on_auth_and_model_changes() 
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn catalog_sharing_identity_tracks_auth_catalog_home_and_fork_scope() {
     with_clean_provider_test_env(|| {

@@ -3,8 +3,10 @@ mod account_failover;
 mod account_selection;
 pub mod activation;
 pub mod anthropic;
+#[cfg(feature = "provider-antigravity")]
 pub mod antigravity;
 pub mod bedrock;
+pub mod built;
 mod catalog_memo;
 mod catalog_refresh;
 mod catalog_routes;
@@ -12,11 +14,13 @@ pub use catalog_memo::bump_catalog_generation;
 use catalog_memo::{RoutesMemoEntry, catalog_generation, next_catalog_scope};
 pub mod catalog_scheduler;
 pub mod copilot;
+#[cfg(feature = "provider-cursor")]
 pub mod cursor;
 mod dispatch;
 pub mod external;
 mod failover;
 mod fingerprint;
+#[cfg(feature = "provider-gemini")]
 pub mod gemini;
 mod image_clamp;
 pub mod jcode;
@@ -1429,6 +1433,7 @@ impl MultiProvider {
 
         let already_has_antigravity = self.antigravity_provider().is_some();
         if !already_has_antigravity
+            && cfg!(feature = "provider-antigravity")
             && crate::auth::antigravity::official_cli_available()
             && let Some(antigravity) =
                 external::instantiate_expected_external_provider(external::ANTIGRAVITY_RUNTIME)
@@ -1442,6 +1447,7 @@ impl MultiProvider {
 
         let already_has_gemini = self.gemini_provider().is_some();
         if !already_has_gemini
+            && cfg!(feature = "provider-gemini")
             && crate::auth::gemini::load_tokens().is_ok()
             && let Some(gemini) =
                 external::instantiate_expected_external_provider(external::GEMINI_RUNTIME)
@@ -1455,6 +1461,7 @@ impl MultiProvider {
 
         let already_has_cursor = self.cursor_provider().is_some();
         if !already_has_cursor
+            && cfg!(feature = "provider-cursor")
             && crate::auth::AuthStatus::check_fast()
                 .assessment_for_provider(crate::provider_catalog::CURSOR_LOGIN_PROVIDER)
                 .is_available()

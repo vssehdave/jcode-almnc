@@ -582,6 +582,7 @@ fn assert_openai_compatible_route_available(provider: &MultiProvider, model: &st
     );
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn openai_compatible_api_key_setup_makes_configured_model_route_available() {
     with_clean_provider_test_env(|| {
@@ -607,6 +608,7 @@ fn openai_compatible_api_key_setup_makes_configured_model_route_available() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn openai_compatible_api_key_setup_survives_process_restart_without_relogin() {
     with_clean_provider_test_env(|| {
@@ -808,10 +810,12 @@ impl StubExternalRuntime {
         }
     }
 
+    #[cfg(feature = "provider-cursor")]
     fn cursor() -> Self {
         Self::new("cursor", "Cursor", "cursor", cursor::AVAILABLE_MODELS)
     }
 
+    #[cfg(feature = "provider-antigravity")]
     fn antigravity() -> Self {
         Self::new(
             "antigravity",
@@ -941,10 +945,12 @@ impl Provider for StubExternalRuntime {
     }
 }
 
+#[cfg(feature = "provider-cursor")]
 fn test_cursor_runtime() -> Arc<dyn Provider> {
     Arc::new(StubExternalRuntime::cursor())
 }
 
+#[cfg(feature = "provider-antigravity")]
 fn test_antigravity_runtime() -> Arc<dyn Provider> {
     Arc::new(StubExternalRuntime::antigravity())
 }
@@ -971,7 +977,9 @@ fn register_test_external_runtimes() {
     external::register_external_provider(external::OPENAI_RUNTIME, || {
         test_openai_runtime() as Arc<dyn Provider>
     });
+    #[cfg(feature = "provider-cursor")]
     external::register_external_provider(external::CURSOR_RUNTIME, test_cursor_runtime);
+    #[cfg(feature = "provider-antigravity")]
     external::register_external_provider(external::ANTIGRAVITY_RUNTIME, test_antigravity_runtime);
     external::register_external_provider(external::COPILOT_RUNTIME, test_copilot_runtime);
     // OpenRouter tests exercise the real runtime (profile-scoped catalogs,
@@ -1008,6 +1016,7 @@ fn test_openrouter_runtime() -> anyhow::Result<Arc<dyn Provider>> {
     external::instantiate_openrouter_runtime(external::OpenRouterRuntimeSpec::Default)
 }
 
+#[cfg(feature = "provider-cursor")]
 fn test_multi_provider_with_cursor() -> MultiProvider {
     MultiProvider {
         anthropic: RwLock::new(None),
@@ -1022,6 +1031,28 @@ fn test_multi_provider_with_cursor() -> MultiProvider {
         active_openai_compatible_profile: RwLock::new(None),
         session_id: RwLock::new(None),
         active: RwLock::new(ActiveProvider::Cursor),
+        startup_notices: RwLock::new(Vec::new()),
+        initial_provider: None,
+        catalog_scope: next_catalog_scope(),
+        routes_memo: std::sync::Mutex::new(None),
+        post_auth_refreshes_pending: Arc::new(std::sync::atomic::AtomicUsize::new(0)),
+    }
+}
+
+fn test_multi_provider_claude_only() -> MultiProvider {
+    MultiProvider {
+        anthropic: RwLock::new(None),
+        openai: RwLock::new(None),
+        copilot_api: RwLock::new(None),
+        antigravity: RwLock::new(None),
+        gemini: RwLock::new(None),
+        cursor: RwLock::new(None),
+        bedrock: RwLock::new(None),
+        openrouter: RwLock::new(None),
+        openai_compatible_profiles: RwLock::new(std::collections::HashMap::new()),
+        active_openai_compatible_profile: RwLock::new(None),
+        session_id: RwLock::new(None),
+        active: RwLock::new(ActiveProvider::Claude),
         startup_notices: RwLock::new(Vec::new()),
         initial_provider: None,
         catalog_scope: next_catalog_scope(),
@@ -1065,6 +1096,7 @@ impl Provider for NativeBridgeProvider {
 /// result is written back onto its stream. The agent loop reaches the runtime
 /// through `MultiProvider`, so a `None` here silently dropped every result and
 /// hung Cursor turns right after the local tool finished.
+#[cfg(feature = "provider-cursor")]
 #[test]
 fn cursor_native_result_sender_reaches_the_active_cursor_runtime() {
     let runtime = enter_test_runtime();
@@ -1130,6 +1162,7 @@ impl Provider for PrewarmRecordingProvider {
     }
 }
 
+#[cfg(feature = "provider-cursor")]
 #[test]
 fn prewarm_delegates_only_to_active_provider_without_completing() {
     let runtime = enter_test_runtime();
@@ -1168,6 +1201,7 @@ fn prewarm_delegates_only_to_active_provider_without_completing() {
     });
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn new_session_fork_reloads_changed_config_provider_and_model() {
     with_clean_provider_test_env(|| {

@@ -209,14 +209,14 @@ jcode-provider-doctor = { path = "crates/jcode-provider-doctor" }
 # Gemini provider runtime; sits downstream of jcode-base so gemini edits do
 # not rebuild the base -> app-core -> tui spine. Registered with the external
 # provider registry at startup (src/cli/startup.rs).
-jcode-provider-gemini-runtime = { path = "crates/jcode-provider-gemini-runtime" }
-jcode-provider-cursor-runtime = { path = "crates/jcode-provider-cursor-runtime" }
-jcode-provider-antigravity-runtime = { path = "crates/jcode-provider-antigravity-runtime" }
-jcode-provider-copilot-runtime = { path = "crates/jcode-provider-copilot-runtime" }
-jcode-provider-openrouter-runtime = { path = "crates/jcode-provider-openrouter-runtime" }
+jcode-provider-gemini-runtime = { path = "crates/jcode-provider-gemini-runtime", optional = true }
+jcode-provider-cursor-runtime = { path = "crates/jcode-provider-cursor-runtime", optional = true }
+jcode-provider-antigravity-runtime = { path = "crates/jcode-provider-antigravity-runtime", optional = true }
+jcode-provider-copilot-runtime = { path = "crates/jcode-provider-copilot-runtime", optional = true }
+jcode-provider-openrouter-runtime = { path = "crates/jcode-provider-openrouter-runtime", optional = true }
 jcode-provider-anthropic-runtime = { path = "crates/jcode-provider-anthropic-runtime" }
-jcode-provider-openai-runtime = { path = "crates/jcode-provider-openai-runtime" }
-jcode-provider-grok-build-runtime = { path = "crates/jcode-provider-grok-build-runtime" }
+jcode-provider-openai-runtime = { path = "crates/jcode-provider-openai-runtime", optional = true }
+jcode-provider-grok-build-runtime = { path = "crates/jcode-provider-grok-build-runtime", optional = true }
 jcode-selfdev-types = { path = "crates/jcode-selfdev-types" }
 
 # Archive extraction (for auto-update)
@@ -225,7 +225,7 @@ tempfile = "3"
 [features]
 # Memory recall uses Jev Decisions and needs no local inference stack.
 # Keep embeddings opt-in for historical benchmarks/debugging only.
-default = ["pdf", "bedrock"]
+default = ["pdf"]
 dev-bins = ["jcode-tui/dev-bins"]
 jemalloc = [
     "dep:tikv-jemallocator",
@@ -243,6 +243,24 @@ embeddings = ["jcode-tui/embeddings"]
 # Live AWS Bedrock support (the AWS SDK stack) lives in jcode-provider-bedrock;
 # forwards down through jcode-tui -> jcode-app-core -> jcode-base.
 bedrock = ["jcode-tui/bedrock"]
+provider-openai = ["dep:jcode-provider-openai-runtime", "jcode-tui/provider-openai", "jcode-provider-doctor/provider-openai"]
+provider-copilot = ["dep:jcode-provider-copilot-runtime", "provider-openai", "jcode-tui/provider-copilot", "jcode-provider-doctor/provider-copilot"]
+provider-antigravity = ["dep:jcode-provider-antigravity-runtime", "jcode-tui/provider-antigravity", "jcode-provider-doctor/provider-antigravity"]
+provider-gemini = ["dep:jcode-provider-gemini-runtime", "provider-openai", "provider-antigravity", "provider-openrouter", "jcode-tui/provider-gemini", "jcode-provider-doctor/provider-gemini"]
+provider-cursor = ["dep:jcode-provider-cursor-runtime", "jcode-tui/provider-cursor", "jcode-provider-doctor/provider-cursor"]
+provider-openrouter = ["dep:jcode-provider-openrouter-runtime", "provider-openai", "jcode-tui/provider-openrouter", "jcode-provider-doctor/provider-openrouter"]
+provider-grok-build = ["dep:jcode-provider-grok-build-runtime", "provider-openrouter", "jcode-tui/provider-grok-build"]
+provider-bedrock = ["bedrock", "jcode-tui/provider-bedrock"]
+all-providers = [
+    "provider-openai",
+    "provider-copilot",
+    "provider-antigravity",
+    "provider-gemini",
+    "provider-cursor",
+    "provider-bedrock",
+    "provider-openrouter",
+    "provider-grok-build",
+]
 # Internal release feature: build a supported OpenSSL inside the CentOS 7
 # compatibility image while preserving the glibc 2.17 runtime baseline.
 linux-compat-vendored-openssl = ["jcode-tui/linux-compat-vendored-openssl"]

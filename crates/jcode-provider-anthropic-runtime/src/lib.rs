@@ -65,17 +65,59 @@ const API_URL: &str = "https://api.anthropic.com/v1/messages";
 /// OAuth endpoint (with beta=true query param)
 const API_URL_OAUTH: &str = "https://api.anthropic.com/v1/messages?beta=true";
 
-fn direct_api_url() -> String {
-    let base = std::env::var("JCODE_ANTHROPIC_API_BASE")
+fn trimmed_base_env(name: &str) -> Option<String> {
+    std::env::var(name)
         .ok()
-        .or_else(|| std::env::var("ANTHROPIC_BASE_URL").ok())
         .map(|value| value.trim().trim_end_matches('/').to_string())
-        .filter(|value| !value.is_empty());
-    match base {
-        Some(base) if base.ends_with("/messages") => base,
-        Some(base) => format!("{base}/messages"),
+        .filter(|value| !value.is_empty())
+}
+
+fn messages_url(base: String, suffix: &str) -> String {
+    if base.ends_with("/messages") {
+        return base;
+    }
+    let suffix = if base.ends_with("/v1") {
+        suffix.trim_start_matches("/v1")
+    } else {
+        suffix
+    };
+    format!("{base}{suffix}")
+}
+
+fn sends_session_id_header(is_oauth: bool) -> bool {
+    is_oauth && trimmed_base_env("ANTHROPIC_BASE_URL").is_some()
+}
+
+fn direct_api_url() -> String {
+    if let Some(base) = trimmed_base_env("JCODE_ANTHROPIC_API_BASE") {
+        return messages_url(base, "/messages");
+    }
+    match trimmed_base_env("ANTHROPIC_BASE_URL") {
+        Some(base) => messages_url(base, "/v1/messages"),
         None => API_URL.to_string(),
     }
+}
+
+fn oauth_api_url() -> Result<String> {
+    let Some(base) = trimmed_base_env("ANTHROPIC_BASE_URL") else {
+        return Ok(API_URL_OAUTH.to_string());
+    };
+    let parsed = reqwest::Url::parse(&base)
+        .with_context(|| format!("ANTHROPIC_BASE_URL is not a valid URL: {base}"))?;
+    if parsed.scheme() == "http" {
+        let host = parsed.host_str().unwrap_or_default();
+        let host = host.trim_start_matches('[').trim_end_matches(']');
+        let loopback = host.eq_ignore_ascii_case("localhost")
+            || host
+                .parse::<std::net::IpAddr>()
+                .is_ok_and(|address| address.is_loopback());
+        if !loopback {
+            anyhow::bail!(
+                "ANTHROPIC_BASE_URL uses plain http for non-loopback host '{host}'; use https or a loopback address so the OAuth token is not sent unencrypted"
+            );
+        }
+    }
+    Ok(format!("{}?beta=true", messages_url(base, "/v1/messages")))
 }
 
 fn configured_direct_headers() -> Result<HeaderMap> {
@@ -119,8 +161,6 @@ fn direct_auth_mode() -> String {
 #[derive(Clone)]
 struct DirectTransportConfig {
     api_url: String,
-    #[cfg(test)]
-    oauth_api_url: Option<String>,
     headers: std::result::Result<HeaderMap, String>,
     auth_mode: String,
     auth_header: String,
@@ -130,8 +170,6 @@ impl DirectTransportConfig {
     fn from_env() -> Self {
         Self {
             api_url: direct_api_url(),
-            #[cfg(test)]
-            oauth_api_url: None,
             headers: configured_direct_headers().map_err(|err| format!("{err:#}")),
             auth_mode: direct_auth_mode(),
             auth_header: std::env::var("JCODE_ANTHROPIC_AUTH_HEADER")
@@ -1192,8 +1230,12 @@ impl AnthropicProvider {
 
     /// True when requests go to Anthropic's own Messages API rather than a
     /// custom gateway, which may not implement server tools.
-    fn first_party_api(&self) -> bool {
-        self.direct_transport.api_url == API_URL
+    fn server_tools_supported(&self, is_oauth: bool) -> bool {
+        if is_oauth {
+            trimmed_base_env("ANTHROPIC_BASE_URL").is_none()
+        } else {
+            self.direct_transport.api_url == API_URL
+        }
     }
 
     /// Convert our ContentBlock to Anthropic API format
@@ -1366,9 +1408,7 @@ impl Provider for AnthropicProvider {
 
         // Format request
         let server_tools = native_web_search::server_tools_for_request(
-            // OAuth always targets api.anthropic.com, regardless of a gateway
-            // base URL configured for API-key use.
-            is_oauth || self.first_party_api(),
+            self.server_tools_supported(is_oauth),
             tools,
         );
         let tools = native_web_search::without_local_websearch(tools, &server_tools);
@@ -1812,9 +1852,7 @@ impl Provider for AnthropicProvider {
 
         // Format request
         let server_tools = native_web_search::server_tools_for_request(
-            // OAuth always targets api.anthropic.com, regardless of a gateway
-            // base URL configured for API-key use.
-            is_oauth || self.first_party_api(),
+            self.server_tools_supported(is_oauth),
             tools,
         );
         let tools = native_web_search::without_local_websearch(tools, &server_tools);
@@ -1983,20 +2021,12 @@ async fn stream_response(
     let stream_idle_timeout = jcode_base::provider::stream_idle_timeout();
     // Build request with appropriate auth headers
     let url = if is_oauth {
-        API_URL_OAUTH
+        oauth_api_url()?
     } else {
-        direct_transport.api_url.as_str()
-    };
-    // Local HTTP regressions exercise the real OAuth retry loop without
-    // permitting a production environment override of the OAuth endpoint.
-    #[cfg(test)]
-    let url = if is_oauth {
-        direct_transport.oauth_api_url.as_deref().unwrap_or(url)
-    } else {
-        url
+        direct_transport.api_url.clone()
     };
 
-    let mut req = client.post(url);
+    let mut req = client.post(&url);
     if !is_oauth {
         req = req.headers(
             direct_transport
@@ -2005,7 +2035,11 @@ async fn stream_response(
                 .map_err(anyhow::Error::msg)?,
         );
     }
-    req = req.header("anthropic-version", API_VERSION).header(
+    req = req.header("anthropic-version", API_VERSION);
+    if sends_session_id_header(is_oauth) {
+        req = req.header("x-claude-code-session-id", oauth_session_id);
+    }
+    req = req.header(
         "accept",
         if is_oauth {
             "application/json"
@@ -2058,7 +2092,7 @@ async fn stream_response(
     }
 
     let req =
-        jcode_provider_core::request_compression::json_body(req, url, request, compression_mode)?;
+        jcode_provider_core::request_compression::json_body(req, &url, request, compression_mode)?;
     let response = jcode_provider_core::transport::send_with_initial_response_timeout(
         req,
         stream_idle_timeout,

@@ -179,6 +179,7 @@ pub fn remote_model_routes_fallback(
             added_any = true;
         }
 
+        #[cfg(feature = "provider-gemini")]
         if crate::provider::gemini::is_gemini_model_id(model) {
             routes.push(ModelRoute {
                 model: model.clone(),

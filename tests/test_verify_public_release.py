@@ -87,12 +87,11 @@ class PublicReleaseTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verifier.verify_metadata(data, TAG, allow_draft=True)
 
-    def test_workflow_verifies_before_announcements_and_package_updates(self):
+    def test_workflow_verifies_before_announcements(self):
         workflow = (ROOT / ".github/workflows/release.yml").read_text()
         publish = workflow.index("      - name: Publish completed release")
         verify = workflow.index("      - name: Verify public assets and exact source provenance")
         announce = workflow.index("      - name: Queue Discord release announcement")
-        packages = workflow.index("      - name: Update Homebrew formula")
         staged = workflow.index("      - name: Verify staged assets before publication")
         self.assertLess(staged, publish)
         staged_step = workflow[staged:publish]
@@ -101,17 +100,11 @@ class PublicReleaseTests(unittest.TestCase):
         self.assertNotIn("continue-on-error", staged_step)
         self.assertLess(publish, verify)
         self.assertLess(verify, announce)
-        self.assertLess(verify, packages)
         step = workflow[verify:announce]
         self.assertNotIn("continue-on-error", step)
         self.assertNotIn("--allow-draft", step)
         self.assertIn('--sha "$TAG_SHA"', step)
         self.assertIn('git show "$WORKFLOW_SHA:scripts/verify_public_release.py"', step)
-        self.assertIn("Smoke test public Linux installer in an isolated home", step)
-        self.assertIn('HOME="$install_home"', step)
-        self.assertIn('JCODE_VERSION="$RELEASE_TAG"', step)
-        self.assertIn("JCODE_SKIP_SERVER_RELOAD=1 JCODE_NO_TELEMETRY=1", step)
-        self.assertIn('"$install_home/.local/bin/jcode" --version', step)
 
     def test_incomplete_metadata_rejected(self):
         for field, value in (("draft", True), ("prerelease", True), ("tag_name", "v0.98.0")):

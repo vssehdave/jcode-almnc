@@ -587,6 +587,7 @@ mod tests {
         }
     }
 
+    #[cfg(feature = "provider-antigravity")]
     #[test]
     fn antigravity_quota_groups_models_into_shared_pools() {
         let model = |id: &str, remaining: Option<u16>, reset: &str| {

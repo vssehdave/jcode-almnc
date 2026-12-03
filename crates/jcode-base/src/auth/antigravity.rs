@@ -507,6 +507,7 @@ pub async fn fetch_email(access_token: &str) -> Result<String> {
 /// Kept as a pure helper so the ordering is unit-testable without a network
 /// call. See [`fetch_project_id`] for why the configured endpoint must be
 /// tried first.
+#[cfg(any(feature = "provider-antigravity", test))]
 fn project_lookup_endpoints(configured_endpoint: &str) -> Vec<String> {
     std::iter::once(configured_endpoint.to_string())
         .chain(
@@ -524,8 +525,11 @@ pub async fn fetch_project_id(access_token: &str) -> Result<String> {
     // an account whose project can only be resolved through an explicitly
     // configured endpoint would have its project lookup probe only the
     // hardcoded hosts below, never the one actually configured for inference.
-    let configured_endpoint = jcode_provider_antigravity::antigravity_endpoint();
-    let candidate_endpoints = project_lookup_endpoints(&configured_endpoint);
+    #[cfg(feature = "provider-antigravity")]
+    let candidate_endpoints =
+        project_lookup_endpoints(&jcode_provider_antigravity::antigravity_endpoint());
+    #[cfg(not(feature = "provider-antigravity"))]
+    let candidate_endpoints: Vec<String> = LOAD_ENDPOINTS.iter().map(|e| e.to_string()).collect();
     fetch_project_id_from_endpoints(access_token, &candidate_endpoints).await
 }
 

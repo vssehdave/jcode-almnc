@@ -1177,6 +1177,7 @@ async fn unknown_tool_error_lists_available_tools_and_suggestions() {
     );
 }
 
+#[cfg(feature = "provider-gemini")]
 #[tokio::test]
 async fn gemini_build_tools_from_registry_definitions_omits_const_keywords() {
     // Moved from jcode-base/src/provider/gemini_tests.rs: this is the one test

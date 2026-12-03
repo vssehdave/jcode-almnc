@@ -1374,9 +1374,17 @@ pub async fn login_and_bootstrap_provider(
             Arc::new(provider::MultiProvider::new())
         }
         LoginProviderTarget::OpenAi => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::OpenAI,
+            )?;
             disable_subscription_runtime_mode();
             Arc::new(provider::MultiProvider::with_preference(true))
         }
+        #[cfg(not(feature = "provider-grok-build"))]
+        LoginProviderTarget::GrokBuild => anyhow::bail!(
+            "provider grok-build is not built into this jcode; rebuild with --features provider-grok-build"
+        ),
+        #[cfg(feature = "provider-grok-build")]
         LoginProviderTarget::GrokBuild => {
             disable_subscription_runtime_mode();
             crate::provider::external::instantiate_external_provider(
@@ -1385,15 +1393,24 @@ pub async fn login_and_bootstrap_provider(
             .ok_or_else(|| anyhow::anyhow!("Grok Build runtime is not registered"))?
         }
         LoginProviderTarget::OpenAiApiKey => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::OpenAI,
+            )?;
             disable_subscription_runtime_mode();
             select_initial_model_provider("openai");
             Arc::new(provider::MultiProvider::with_preference(true))
         }
         LoginProviderTarget::OpenRouter => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::OpenRouter,
+            )?;
             disable_subscription_runtime_mode();
             Arc::new(provider::MultiProvider::new())
         }
         LoginProviderTarget::Bedrock => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::Bedrock,
+            )?;
             disable_subscription_runtime_mode();
             select_initial_model_provider("bedrock");
             Arc::new(provider::MultiProvider::new())
@@ -1420,27 +1437,54 @@ pub async fn login_and_bootstrap_provider(
             }
             Arc::new(multi)
         }
+        #[cfg(feature = "provider-cursor")]
         LoginProviderTarget::Cursor => {
             disable_subscription_runtime_mode();
             clear_initial_model_provider();
             crate::env::set_var("JCODE_ACTIVE_PROVIDER", "cursor");
             Arc::new(jcode_provider_cursor_runtime::CursorCliProvider::new())
         }
+        #[cfg(not(feature = "provider-cursor"))]
+        LoginProviderTarget::Cursor => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::Cursor,
+            )?;
+            unreachable!("provider is not built")
+        }
         LoginProviderTarget::Copilot => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::Copilot,
+            )?;
             disable_subscription_runtime_mode();
             Arc::new(provider::MultiProvider::new())
         }
+        #[cfg(feature = "provider-gemini")]
         LoginProviderTarget::Gemini => {
             disable_subscription_runtime_mode();
             clear_initial_model_provider();
             crate::env::set_var("JCODE_ACTIVE_PROVIDER", "gemini");
             Arc::new(jcode_provider_gemini_runtime::GeminiProvider::new())
         }
+        #[cfg(not(feature = "provider-gemini"))]
+        LoginProviderTarget::Gemini => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::Gemini,
+            )?;
+            unreachable!("provider is not built")
+        }
+        #[cfg(feature = "provider-antigravity")]
         LoginProviderTarget::Antigravity => {
             disable_subscription_runtime_mode();
             clear_initial_model_provider();
             crate::env::set_var("JCODE_ACTIVE_PROVIDER", "antigravity");
             Arc::new(jcode_provider_antigravity_runtime::AntigravityProvider::new())
+        }
+        #[cfg(not(feature = "provider-antigravity"))]
+        LoginProviderTarget::Antigravity => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::Antigravity,
+            )?;
+            unreachable!("provider is not built")
         }
         LoginProviderTarget::Google => {
             anyhow::bail!("Google login cannot be used as a model provider bootstrap");
@@ -1582,6 +1626,9 @@ async fn init_provider_with_model_policy(
             Arc::new(provider::MultiProvider::with_preference_fast(false))
         }
         ProviderChoice::Openai => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::OpenAI,
+            )?;
             disable_subscription_runtime_mode();
             ensure_openai_auth_allowed_for_explicit_choice()?;
             init_notice("Using OpenAI as the initial provider (use /model to switch)");
@@ -1589,12 +1636,16 @@ async fn init_provider_with_model_policy(
             Arc::new(provider::MultiProvider::with_preference_fast(true))
         }
         ProviderChoice::OpenaiApi => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::OpenAI,
+            )?;
             disable_subscription_runtime_mode();
             ensure_external_api_key_auth_allowed_for_explicit_choice("OPENAI_API_KEY")?;
             init_notice("Using OpenAI API key as the initial provider (use /model to switch)");
             select_initial_model_provider("openai");
             Arc::new(provider::MultiProvider::with_preference_fast(true))
         }
+        #[cfg(feature = "provider-cursor")]
         ProviderChoice::Cursor => {
             disable_subscription_runtime_mode();
             ensure_cursor_auth_allowed_for_explicit_choice()?;
@@ -1603,13 +1654,24 @@ async fn init_provider_with_model_policy(
             crate::env::set_var("JCODE_ACTIVE_PROVIDER", "cursor");
             Arc::new(jcode_provider_cursor_runtime::CursorCliProvider::new())
         }
+        #[cfg(not(feature = "provider-cursor"))]
+        ProviderChoice::Cursor => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::Cursor,
+            )?;
+            unreachable!("provider is not built")
+        }
         ProviderChoice::Copilot => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::Copilot,
+            )?;
             disable_subscription_runtime_mode();
             ensure_copilot_auth_allowed_for_explicit_choice()?;
             init_notice("Using GitHub Copilot API as the initial provider (use /model to switch)");
             select_initial_model_provider("copilot");
             Arc::new(provider::MultiProvider::new_fast())
         }
+        #[cfg(feature = "provider-gemini")]
         ProviderChoice::Gemini => {
             disable_subscription_runtime_mode();
             ensure_gemini_auth_allowed_for_explicit_choice()?;
@@ -1624,6 +1686,18 @@ async fn init_provider_with_model_policy(
             crate::env::set_var("JCODE_ACTIVE_PROVIDER", "gemini");
             Arc::new(jcode_provider_gemini_runtime::GeminiProvider::new())
         }
+        #[cfg(not(feature = "provider-gemini"))]
+        ProviderChoice::Gemini => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::Gemini,
+            )?;
+            unreachable!("provider is not built")
+        }
+        #[cfg(not(feature = "provider-grok-build"))]
+        ProviderChoice::GrokBuild => anyhow::bail!(
+            "provider grok-build is not built into this jcode; rebuild with --features provider-grok-build"
+        ),
+        #[cfg(feature = "provider-grok-build")]
         ProviderChoice::GrokBuild => {
             disable_subscription_runtime_mode();
             init_notice("Using Grok Build subscription (Grok CLI login, direct HTTPS)");
@@ -1635,6 +1709,9 @@ async fn init_provider_with_model_policy(
             .ok_or_else(|| anyhow::anyhow!("Grok Build runtime is not registered"))?
         }
         ProviderChoice::Openrouter => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::OpenRouter,
+            )?;
             disable_subscription_runtime_mode();
             ensure_external_api_key_auth_allowed_for_explicit_choice("OPENROUTER_API_KEY")?;
             init_notice("Using OpenRouter as the initial provider (use /model to switch)");
@@ -1642,6 +1719,9 @@ async fn init_provider_with_model_policy(
             Arc::new(provider::MultiProvider::new_fast())
         }
         ProviderChoice::Bedrock => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::Bedrock,
+            )?;
             disable_subscription_runtime_mode();
             init_notice("Using AWS Bedrock as the initial provider (use /model to switch)");
             select_initial_model_provider("bedrock");
@@ -1701,6 +1781,7 @@ async fn init_provider_with_model_policy(
         | ProviderChoice::OpenaiCompatible => {
             super::compatible_runtime::init_compatible_runtime(choice, &init_notice).await?
         }
+        #[cfg(feature = "provider-antigravity")]
         ProviderChoice::Antigravity => {
             disable_subscription_runtime_mode();
             ensure_antigravity_auth_allowed_for_explicit_choice()?;
@@ -1708,6 +1789,13 @@ async fn init_provider_with_model_policy(
             clear_initial_model_provider();
             crate::env::set_var("JCODE_ACTIVE_PROVIDER", "antigravity");
             Arc::new(jcode_provider_antigravity_runtime::AntigravityProvider::new())
+        }
+        #[cfg(not(feature = "provider-antigravity"))]
+        ProviderChoice::Antigravity => {
+            crate::provider::built::ensure_provider_built(
+                crate::provider::built::ActiveProvider::Antigravity,
+            )?;
+            unreachable!("provider is not built")
         }
         ProviderChoice::Google => {
             disable_subscription_runtime_mode();

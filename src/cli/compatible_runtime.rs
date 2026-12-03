@@ -65,16 +65,16 @@ pub(super) async fn init_compatible_runtime(
             .providers
             .get(&profile_name)
             .ok_or_else(|| anyhow::anyhow!("Unknown provider profile '{}'", profile_name))?;
-        Ok(Arc::new(
-            jcode_provider_openrouter_runtime::OpenRouterProvider::new_named_openai_compatible(
-                &profile_name,
-                profile,
-            )?,
-        ))
+        crate::provider::external::instantiate_openrouter_runtime(
+            crate::provider::external::OpenRouterRuntimeSpec::NamedProfile {
+                name: profile_name,
+                config: profile.clone(),
+            },
+        )
     } else {
-        Ok(Arc::new(
-            jcode_provider_openrouter_runtime::OpenRouterProvider::new()?,
-        ))
+        crate::provider::external::instantiate_openrouter_runtime(
+            crate::provider::external::OpenRouterRuntimeSpec::Default,
+        )
     }
 }
 

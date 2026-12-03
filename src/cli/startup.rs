@@ -219,18 +219,22 @@ fn is_telemetry_subcommand_invocation(
 /// registration in this one function so the composition-root wiring stays
 /// discoverable as more providers move out of the base crate.
 pub fn register_external_provider_runtimes() {
+    #[cfg(feature = "provider-grok-build")]
     crate::provider::external::register_external_provider(
         crate::provider::external::GROK_BUILD_RUNTIME,
         || std::sync::Arc::new(jcode_provider_grok_build_runtime::GrokBuildProvider::new()),
     );
+    #[cfg(feature = "provider-gemini")]
     crate::provider::external::register_external_provider(
         crate::provider::external::GEMINI_RUNTIME,
         || std::sync::Arc::new(jcode_provider_gemini_runtime::GeminiProvider::new()),
     );
+    #[cfg(feature = "provider-cursor")]
     crate::provider::external::register_external_provider(
         crate::provider::external::CURSOR_RUNTIME,
         || std::sync::Arc::new(jcode_provider_cursor_runtime::CursorCliProvider::new()),
     );
+    #[cfg(feature = "provider-antigravity")]
     crate::provider::external::register_external_provider(
         crate::provider::external::ANTIGRAVITY_RUNTIME,
         || std::sync::Arc::new(jcode_provider_antigravity_runtime::AntigravityProvider::new()),
@@ -242,6 +246,7 @@ pub fn register_external_provider_runtimes() {
     // OpenRouter serves several identities (aggregator, pinned API-key
     // runtime, direct OpenAI-compatible profiles, named config profiles)
     // through one concrete type, so it registers a parameterized factory.
+    #[cfg(feature = "provider-openrouter")]
     crate::provider::external::register_openrouter_factory(|spec| {
         use crate::provider::external::OpenRouterRuntimeSpec;
         use jcode_provider_openrouter_runtime::OpenRouterProvider;
@@ -259,15 +264,18 @@ pub fn register_external_provider_runtimes() {
         };
         Ok(provider)
     });
+    #[cfg(feature = "provider-openrouter")]
     crate::provider::external::register_profile_catalog_refresh(
         jcode_provider_openrouter_runtime::maybe_schedule_openai_compatible_profile_catalog_refresh,
     );
+    #[cfg(feature = "provider-openrouter")]
     crate::provider::external::register_standard_openrouter_catalog_refresh(
         jcode_provider_openrouter_runtime::maybe_schedule_standard_openrouter_catalog_refresh,
     );
     // API-backed OpenAI routes use Codex/platform credentials. The runtime is
     // still registered without them so browser-backed ChatGPT models remain
     // usable through the logged-in Firefox session.
+    #[cfg(feature = "provider-openai")]
     crate::provider::external::register_external_provider_fallible(
         crate::provider::external::OPENAI_RUNTIME,
         || {
@@ -282,6 +290,7 @@ pub fn register_external_provider_runtimes() {
     // wants tier detection scheduled right after construction, eagerly for
     // interactive sessions and deferred for non-interactive ones. That policy
     // lives here in the composition root so base stays provider-agnostic.
+    #[cfg(feature = "provider-copilot")]
     crate::provider::external::register_external_provider_fallible(
         crate::provider::external::COPILOT_RUNTIME,
         || {

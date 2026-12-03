@@ -62,6 +62,7 @@ fn agent_failover_target(provider: &MultiProvider, tokens: usize, reason: &str) 
         .and_then(|prompt| prompt.target_route)
 }
 
+#[cfg(feature = "all-providers")]
 #[test]
 fn automatic_reset_request_routes_first_for_live_and_cached_failures() {
     for cached in [false, true] {

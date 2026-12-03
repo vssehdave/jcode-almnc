@@ -123,12 +123,12 @@ assets keep it draft. Recovery skips bulk issue closure because labels may now
 refer to fixes newer than the recovered tag.
 
 `.github/workflows/windows-companion.yml` adds fast, non-optional companion
-checks on both Windows targets for relevant PRs. `.github/workflows/release-recovery.yml`
-fetches full tag history and runs the recovery regressions. Run locally with:
+checks on both Windows targets for relevant PRs. Run the recovery regressions
+locally with:
 
 ```bash
 python3 tests/test_release_recovery.py
-actionlint -ignore 'SC2129' .github/workflows/release.yml .github/workflows/windows-companion.yml .github/workflows/release-recovery.yml
+actionlint -ignore 'SC2129' .github/workflows/release.yml .github/workflows/windows-companion.yml
 ```
 
 The SC2129 suppression is the pre-existing AUR redirect style warning. Recovery

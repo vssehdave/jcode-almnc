@@ -65,7 +65,7 @@ def apply(tag, repair, workflow_sha):
     # Release-only tooling comes from the reviewed workflow commit, not a branch
     # tip. Older tags predate this helper. It is not Rust application source.
     provenance["release_helpers"] = {}
-    for helper in ("scripts/install_justrust_ci.sh", "scripts/build_linux_compat.sh"):
+    for helper in ("scripts/install_justrust_ci.sh",):
         content = subprocess.check_output(["git", "show", f"{workflow_sha}:{helper}"])
         Path(helper).write_bytes(content)
         Path(helper).chmod(0o755)

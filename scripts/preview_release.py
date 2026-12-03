@@ -69,7 +69,7 @@ def inventory(directory):
     directory = Path(directory)
     files = {p.name: p for p in directory.iterdir() if p.is_file()}
     if set(files) != set(ASSETS):
-        raise ValueError(f"Expected exact six-platform preview asset set, found {sorted(files)}")
+        raise ValueError(f"Expected exact Windows preview asset set, found {sorted(files)}")
     if any(p.stat().st_size == 0 for p in files.values()):
         raise ValueError("Empty preview asset")
     return files
