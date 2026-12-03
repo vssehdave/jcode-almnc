@@ -40,6 +40,16 @@
 
 </div>
 
+## Using with almnc
+
+This fork is Claude-only and Windows-first. Other providers are available if you build with `cargo build --features all-providers`.
+
+1. Run `almnc serve`. It prints a token.
+2. Set `ANTHROPIC_BASE_URL=http://127.0.0.1:8787/<token>`, using the token that `almnc serve` printed.
+3. Run jcode with a Claude subscription login.
+
+Plain `http` is only allowed for loopback addresses.
+
 <div align="center">
 
 ## Installation
