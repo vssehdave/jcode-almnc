@@ -206,7 +206,7 @@ fn merge_remote_release_command_is_discoverable_with_help() {
         "failed validation",
         "already being on the destination branch",
         "remote release conventions",
-        "scripts/quick-release.sh --remote",
+        ".github/workflows/release.yml",
     ] {
         assert!(
             help.contains(text),
