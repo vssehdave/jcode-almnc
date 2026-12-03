@@ -145,9 +145,9 @@ class WorkflowGuardTests(unittest.TestCase):
             self.assertIn(f'run: python3 scripts/{script}\n', quality)
 
     def test_compiler_lookup_failure_is_not_masked_by_export(self):
-        workflow = (ROOT / '.github/workflows/ci.yml').read_text()
-        match = re.search(r'^          (RUSTC=.*)\n          (export RUSTC)\n'
-                          r'          (CARGO_BIN=.*)\n', workflow, re.MULTILINE)
+        workflow = (ROOT / '.github/workflows/cloud-acceptance.yml').read_text()
+        match = re.search(r'^          (RUSTC=.*)\n          (export RUSTC)\n',
+                          workflow, re.MULTILINE)
         self.assertIsNotNone(match, 'compiler discovery must be separate from export')
         fragment = '\n'.join(match.groups()) + '\nprintf should-not-run\n'
         with tempfile.TemporaryDirectory() as temp:
